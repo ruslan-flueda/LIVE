@@ -1,0 +1,21 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="108" height="108.375" viewBox="0 0 108 108.375" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Cursor" filter="url(#filter0_d_0_71)">
+<g id="Group 179">
+<circle id="Ellipse 10" cx="44.0014" cy="30.3754" r="10.4545" stroke-width="2" stroke="#FFE7A8"/>
+<circle id="Ellipse 11" opacity="0.6" cx="44" cy="30.375" r="26" stroke-width="2" stroke="#FFE7A8"/>
+</g>
+
+
+</g>
+<defs>
+<filter id="filter0_d_0_71" x="-6.75" y="0" width="121.5" height="118.5" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="3.375"/>
+<feGaussianBlur stdDeviation="3.375"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.298656 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_71"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_71" result="shape"/>
+</filter>
+</defs>
+</svg>

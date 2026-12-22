@@ -1,0 +1,694 @@
+'use strict';
+// Подключение исходника, например 'assets/concert.mp4'.
+let concertSource = '';
+const $ = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const phone=matchMedia("(max-width:760px)");
+const jpg = id => 'assets/' + id + '.jpg';
+const events = [
+  ['Noize MC',2450,'24 февраля'],['Хаски',2457,'14 марта'],['Ваня Дмитриенко',2464,'12 марта']
+];
+const artists = [
+  ['Масло чёрного тмина',2834],['Манижа',2838],['Shortparis',2842],
+  ['Sutra',2846],['Лил Кавказ',2850],['Саша де Буряк',2854]
+];
+const archive = [
+  ['Rammstein',2652],['Twenty One Pilots',2653],['Монеточка',2664],['Gorillaz',2655],
+  ['Хаски',2656],['Скриптонит',2657],['OG Buda',2658],['Концертный зал',2660],
+  ['Кино',2662],['Макс Корж',2663],['Noize MC',2654],['Ваня Дмитриенко',2665]
+];
+const questions = [
+  ['Сколько стоит билет на онлайн-концерт?','Есть бесплатные эфиры. Стоимость платных концертов зависит от программы и артиста.'],
+  ['Можно ли смотреть концерт вдвоём по одному билету?','Да, вы можете смотреть вместе на одном экране. Для подключения со второго устройства проверьте условия трансляции.'],
+  ['Смогу ли я пересмотреть концерт после его окончания?','Это зависит от артиста. Информация о доступности записи будет указана на странице концерта.'],
+  ['Что будет, если я опоздаю на концерт?','Ты сможешь присоединиться к прямому эфиру. Если доступна перемотка, вернись к пропущенному моменту.'],
+  ['Что делать, если во время концерта пропадёт интернет?','Восстанови подключение и снова открой трансляцию. Если связь нестабильна, попробуй снизить качество видео.'],
+  ['Можно ли вернуть билет, если планы изменились?','Условия возврата зависят от организатора. Проверь их перед покупкой билета.']
+];
+const dialog = $('dialog'), content = $('.content');
+function show(title,description='',image=null,action=''){
+  content.innerHTML='<h2>'+title+'</h2>';
+  if(image) content.insertAdjacentHTML('beforeend','<img alt="'+title+'" src="'+jpg(image)+'">');
+  if(description) content.insertAdjacentHTML('beforeend','<p>'+description+'</p>');
+  if(action) content.insertAdjacentHTML('beforeend',action);
+  if(!dialog.open) dialog.showModal();
+  dialog.scrollTop=0;
+}
+const goEvents = '<a class="pill" href="#events">К афише</a>';
+$('.close').onclick=()=>dialog.close();
+dialog.onclick=e=>{if(e.target.closest('a'))dialog.close()};
+dialog.addEventListener('click',e=>{
+  if(e.target!==dialog)return;
+  const r=dialog.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+});
+function detail([name,id,date]){
+  if(date)show(name,date+' · Онлайн-концерт. Продажа билетов пока не открыта.',id,'<a class="pill" href="#tickets">О билетах</a>');
+  else show(name,'',id,goEvents);
+}
+function card(item,poster=false){
+  const [name,id,date]=item;
+  const b=document.createElement('button');
+  b.className='card';
+  const img='<img src="'+jpg(id)+'" alt="" loading="lazy">';
+  const cover=img;
+  b.innerHTML='<div>'+cover+'</div>'+name+(date?'<small>'+date+'</small>':'');
+  b.onclick=()=>detail(item);
+  return b;
+}
+events.forEach(item=>$('#posters').append(card(item,true)));
+artists.forEach(item=>$('#portraits').append(card(item)));
+all('[data-catalog]').forEach(button=>button.onclick=()=>{
+  const [label,items]={
+    events:['Афиша',[events[0],events[2],events[1]]],
+    artists:['Артисты',[...artists,...events.map(([n,i])=>[n,i])]],
+    archive:['Архив выступлений',archive]
+  }[button.dataset.catalog];
+  show(label);
+  const list=document.createElement('div');
+  list.className='list';
+  items.forEach(item=>list.append(card(item)));
+  content.append(list);
+});
+// Непрерывная внутренняя поверхность цилиндра. Маска задаёт дуги из макета.
+const wall=$('.wall');
+const isFrozen=()=>document.documentElement.classList.contains('live-frozen');
+const columnCount=16;
+const columns=Array.from({length:columnCount},(_,index)=>{
+  const column=document.createElement('div');
+  column.className='reel';
+  for(let row=0;row<3;row++){
+    const image=new Image();
+    image.alt='';image.decoding='async';image.draggable=false;
+    image.src=jpg(archive[row*4+index%4][1]);
+    column.append(image);
+  }
+  wall.append(column);
+  return column;
+});
+let phase=0,previousFrame=0,ringRAF=0,ringVisible=false;
+function renderRing(){
+  const stride=phone.matches?49.7:24.65;
+  const radius=stride/(2*Math.tan(Math.PI/columnCount));
+  columns.forEach((column,index)=>{
+    const angle=(index-1.5-phase)*360/columnCount;
+    const front=Math.cos(angle*Math.PI/180)>.2;
+    column.hidden=!front;
+    if(front)column.style.transform='translateY(-50%) translateZ('+radius+'vw) rotateY('+(-angle)+'deg) translateZ('+(-radius)+'vw)';
+  });
+}
+function spin(now){
+  if(previousFrame)phase=(phase+Math.min(64,now-previousFrame)/6700)%columnCount;
+  previousFrame=now;
+  renderRing();
+  ringRAF=requestAnimationFrame(spin);
+}
+function ringState(){
+  cancelAnimationFrame(ringRAF);previousFrame=0;
+  renderRing();
+  if(ringVisible&&!document.hidden&&!isFrozen()&&!reduced.matches&&!dialog.open)
+    ringRAF=requestAnimationFrame(spin);
+}
+new IntersectionObserver(([entry])=>{ringVisible=entry.isIntersecting;ringState()}).observe(wall);
+addEventListener('resize',renderRing);
+renderRing();
+
+// Каждый ответ раскрывается через анимацию CSS Grid, в том числе при быстром переключении.
+questions.forEach(([q,a],i)=>{
+  const item=document.createElement('div');
+  item.className='faq-item';
+  item.innerHTML='<button class="question" type="button" aria-expanded="false" aria-controls="answer-'+i+'">'+q+'</button>'+
+    '<div class="answer" id="answer-'+i+'" aria-hidden="true"><div><p>'+a+'</p></div></div>';
+  const trigger=item.firstElementChild;
+  trigger.onclick=()=>{
+    const open=!item.classList.contains('open');
+    all('.faq-item').forEach(other=>{
+      const active=other===item&&open;
+      other.classList.toggle('open',active);
+      other.firstElementChild.setAttribute('aria-expanded',String(active));
+      other.lastElementChild.setAttribute('aria-hidden',String(!active));
+    });
+  };
+  $('#faq').append(item);
+});
+
+// Автоматическая карусель с ручным вводом. У соседних кадров видны края.
+const carousel=$('#behind'),strip=$('.slides');
+const material=[
+  [2716,'За кулисами'],[2592,'На сцене'],[2490,'Красный свет'],[2374,'Портрет на сцене'],[2633,'Крупный план']
+];
+const slideImages=[];
+const wrap=(value,length)=>((value%length)+length)%length;
+let position=0,selected=0,animationId=0,timer=0,drag=null,stopped=reduced.matches;
+let onScreen=false,trackpadAt=-Infinity;
+function drawSlides(){
+  const gap=phone.matches?87:69;
+  const length=material.length;
+  slideImages.forEach((image,i)=>{
+    const x=wrap(i-position+length/2,length)-length/2;
+    const strength=Math.min(1,Math.abs(x));
+    image.style.transform='translateX('+(x*gap)+'vw) rotateY('+(-x*13)+'deg) scale('+(1-.07*strength)+')';
+    image.style.opacity=String(Math.max(0,1-strength*.55-Math.max(0,Math.abs(x)-1)));
+    image.style.zIndex=String(5-Math.round(Math.abs(x)*2));
+    image.setAttribute('aria-hidden',String(i!==selected));
+
+  });
+}
+function clock(){
+  clearTimeout(timer);
+  if(!stopped&&!drag&&!marking()&&!isFrozen()&&onScreen&&!document.hidden&&!dialog.open)
+    timer=setTimeout(()=>moveSlide(selected+1),4800);
+}
+function moveSlide(next){
+  if(isFrozen())return;
+  cancelAnimationFrame(animationId);
+  selected=wrap(next,material.length);
+  const from=position;
+  const delta=wrap(selected-from+material.length/2,material.length)-material.length/2;
+  const start=performance.now();
+  function frame(now){
+    const t=reduced.matches?1:clampSlide((now-start)/650,0,1);
+    position=from+delta*(1-Math.pow(1-t,4));
+    if(t===1)position=selected;
+    drawSlides();
+    if(t<1)animationId=requestAnimationFrame(frame);
+  }
+  frame(start);clock();
+}
+const clampSlide=(v,min,max)=>Math.max(min,Math.min(v,max));
+material.forEach(([id,label],i)=>{
+  const img=new Image();
+  img.src=jpg(id);img.alt=label;img.draggable=false;img.loading='lazy';
+  img.setAttribute('aria-label','Кадр '+(i+1)+' · '+label);
+  strip.append(img);slideImages.push(img);
+});
+carousel.addEventListener('keydown',e=>{
+  if(e.key===' '){e.preventDefault();stopped=!stopped;clock();return}
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();moveSlide(selected+(e.key==='ArrowRight'?1:-1));
+  }
+});
+const marking=()=>document.documentElement.classList.contains('live-marking');
+new MutationObserver(clock).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+strip.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary||marking()||isFrozen())return;
+  cancelAnimationFrame(animationId);
+  drag={id:e.pointerId,x:e.clientX,from:position,at:e.timeStamp,width:slideImages[0].offsetWidth||innerWidth*.64};
+  strip.setPointerCapture(e.pointerId);
+  strip.classList.add('dragging');clock();
+});
+strip.addEventListener('pointermove',e=>{
+  if(e.pointerId!==drag?.id)return;
+  position=drag.from+clampSlide((drag.x-e.clientX)/drag.width,-1.1,1.1);drawSlides();
+});
+function drop(e){
+  if(e.pointerId!==drag?.id)return;
+  const distance=drag.x-e.clientX;
+  const changed=e.type==='pointerup'&&(Math.abs(distance)>drag.width*.14||(Math.abs(distance)>25&&e.timeStamp-drag.at<350));
+  const next=changed?Math.round(drag.from)+Math.sign(distance):Math.round(position);
+  drag=null;strip.classList.remove('dragging');moveSlide(next);
+}
+['pointerup','pointercancel','lostpointercapture'].forEach(type=>strip.addEventListener(type,drop));
+strip.addEventListener('wheel',e=>{
+  if(marking()||e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
+  e.preventDefault();
+  if(Math.abs(e.deltaX)>4&&e.timeStamp-trackpadAt>620){
+    trackpadAt=e.timeStamp;moveSlide(selected+Math.sign(e.deltaX));
+  }
+},{passive:false});
+new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;clock()},{threshold:.15}).observe(carousel);
+function mediaState(){
+  ringState();
+  if(isFrozen())cancelAnimationFrame(animationId);
+  else if(!drag&&position!==selected)moveSlide(selected);
+  clock();
+}
+new MutationObserver(mediaState).observe(dialog,{attributes:true,attributeFilter:['open']});
+document.addEventListener('live-review-freeze',mediaState);
+document.addEventListener('visibilitychange',mediaState);
+reduced.addEventListener('change',()=>{stopped=reduced.matches;mediaState()});
+addEventListener('resize',drawSlides);
+phone.addEventListener('change',()=>{drawSlides();renderRing();requestRefresh()});
+drawSlides();
+
+$('#price').onclick=()=>show('Концерты от 0 ₽','В афише будут бесплатные и платные эфиры. Цена билета и доступ к записи зависят от конкретного концерта.',null,goEvents);
+$('#privacy').onclick=()=>show('Конфиденциальность','Этот прототип работает локально. Сообщения из демочата остаются на устройстве до перезагрузки страницы. Регистрация и платежи не подключены.');
+const menu=$('#menu'),nav=$('#nav');
+function toggleMenu(open){
+  menu.setAttribute('aria-expanded',String(open));
+  nav.hidden=!open;
+}
+menu.onclick=()=>toggleMenu(nav.hidden);
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggleMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!nav.hidden){toggleMenu(false);menu.focus()}});
+const feed=$('#comments');
+const messages=[['taund_7','ОЛЕГ ДАЛ ЖАРУ'],['trapkid','этот флоу не спутать'],['sanya_808','басом снесло 🔥'],['k1ra.wav','жду Дежавю'],['tim','этот свет 🔥'],['anya','на повтор!'],['stereo','все здесь?'],['misha','ещё одну 🙏']];
+let messageIndex=0;
+function addComment(){
+  const [author,msg]=messages[messageIndex++%messages.length];
+  const p=document.createElement('p');
+  p.innerHTML='<span>'+author+': </span>'+msg;
+  feed.append(p);
+  if(feed.children.length>4)feed.firstElementChild.remove();
+}
+for(let i=0;i<4;i++)addComment();
+const video=$('#concert'),sound=$('#sound'),player=$('.player');
+const demoAudio=$('#demo-audio');
+demoAudio.volume=.62;
+let paused=reduced.matches,visible=true,soundOn=false;
+function soundState(){
+  sound.setAttribute('aria-pressed',String(soundOn));
+  sound.setAttribute('aria-label',soundOn?'Выключить звук':'Включить звук');
+  video.muted=!soundOn;
+}
+sound.onclick=()=>{
+  soundOn=!soundOn;
+  if(soundOn)paused=false;
+  soundState();playState();
+};
+soundState();
+function playState(){
+  const stop=document.documentElement.classList.contains("live-frozen")||paused||!visible||document.hidden||dialog.open;
+  player.classList.toggle('paused',stop);
+  if(!concertSource&&soundOn&&!stop){
+    if(demoAudio.paused)demoAudio.play().catch(()=>{if(!concertSource&&soundOn&&demoAudio.paused&&!player.classList.contains("paused")){soundOn=false;soundState()}});
+  }else demoAudio.pause();
+  if(concertSource){
+    if(stop)video.pause();
+    else video.play().catch(()=>{video.hidden=true});
+  }
+}
+const preview=$('#preview');
+function loadConcert(url){
+  concertSource=url;
+  video.onplaying=()=>{video.hidden=false;sound.hidden=false};
+  video.onerror=()=>{
+    video.hidden=true;soundOn=false;soundState();
+    concertSource='';
+    show('Не получилось открыть ролик','Попробуй MP4 с видеокодеком H.264.');
+  };
+  video.src=url;
+  playState();
+
+}
+player.ondragover=e=>{e.preventDefault();player.classList.add('over')};
+player.ondragleave=()=>player.classList.remove('over');
+player.ondrop=e=>{
+  e.preventDefault();
+  player.classList.remove('over');
+  const file=e.dataTransfer.files[0];
+  if(!file?.type.startsWith('video/'))return;
+  if(concertSource.startsWith('blob:')) URL.revokeObjectURL(concertSource);
+  paused=false;
+  soundOn=false;soundState();
+  loadConcert(URL.createObjectURL(file));
+};
+
+document.addEventListener('visibilitychange',playState);
+document.addEventListener('live-review-freeze',()=>{playState();requestRefresh()});
+new MutationObserver(playState).observe(dialog,{attributes:true,attributeFilter:['open']});
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;playState()}).observe(player);
+setInterval(()=>{if(!phone.matches&&!player.classList.contains('paused'))addComment()},2800);
+
+// One playback owner for the feature grid. Desktop runs clockwise, mobile follows scroll.
+const featureGrid=$('#features .grid');
+const featureOrder=['quality','clips','reactions','chat','cameras'].map(id=>document.getElementById(id));
+const featureActive=tile=>tile.classList.contains('current');
+function installSequence(){
+  const cards=featureOrder;
+  let active=null,visible=false,running=false,remaining=0,started=0,timer=0,frame=0;
+  let preferred=cards.find(el=>'#'+el.id===location.hash);
+  const editor=$('#chat input');
+  const duration={quality:3200,clips:6500,reactions:6500,chat:6150,cameras:16500};
+  function advance(){
+    if(!running||phone.matches)return;
+    const player=active.querySelector('video');
+    if(player&&!player.paused&&!player.ended&&active.id!=='reactions'&&player.currentTime>0&&player.duration-player.currentTime>.2){
+      remaining=1500;arm();return;
+    }
+    choose(cards[(cards.indexOf(active)+1)%cards.length]);
+  }
+  function arm(){
+    clearTimeout(timer);
+    started=performance.now();
+    if(running&&!phone.matches&&!(active.id==='chat'&&document.activeElement===editor))
+      timer=setTimeout(advance,Math.max(remaining,50));
+  }
+  function update(){
+    const play=!!active&&visible&&!document.hidden&&!dialog.open&&!isFrozen()&&!reduced.matches;
+    if(running===play)return;
+    running=play;
+    if(!play){
+      clearTimeout(timer);
+      remaining=Math.max(0,remaining-(performance.now()-started));
+    }else arm();
+    featureGrid.classList.toggle('running',play);
+    featureGrid.dispatchEvent(new Event('playback'));
+  }
+  function choose(tile,force=false){
+    if(!tile||active===tile&&!force)return;
+    clearTimeout(timer);
+    const old=active;
+    if(old){
+      old.querySelector('video')?.pause();
+      old.classList.remove('current');
+      old.querySelectorAll('.chat-lines p').forEach(p=>p.getAnimations().forEach(a=>a.finish()));
+    }
+    active=tile;
+    tile.classList.add('current');
+    remaining=duration[tile.id];
+    const movie=tile.querySelector('video');
+    if(movie){
+      movie.loop=phone.matches||tile.id==='reactions';
+      if(tile.id!=='reactions'&&movie.readyState>0)movie.currentTime=0;
+    }
+    running=false;
+    featureGrid.classList.remove('running');
+    featureGrid.dispatchEvent(new Event('playback'));
+    update();
+  }
+  function measure(){
+    frame=0;
+    const r=featureGrid.getBoundingClientRect();
+    visible=Math.min(innerHeight,r.bottom)-Math.max(0,r.top)>Math.min(innerHeight,r.height)*.16;
+    if(visible){
+      if(phone.matches){
+        const distance=card=>{
+          const rect=card.getBoundingClientRect();
+          return Math.abs((rect.top+rect.bottom-innerHeight)/2);
+        };
+        const nearest=cards.reduce((a,b)=>distance(a)<=distance(b)?a:b);
+        if(!active||distance(nearest)+18<distance(active))choose(nearest);
+      }else if(!active)choose(preferred||cards[0]);
+    }
+    update();
+  }
+  function queue(){if(!frame)frame=requestAnimationFrame(measure)}
+  for(const card of cards){
+    const movie=card.querySelector('video');
+    if(movie)movie.addEventListener('ended',()=>{if(card===active&&movie.ended)advance()});
+  }
+  function interact(e){
+    if(isFrozen()||marking()||reduced.matches)return;
+    const tile=e.target.closest('.tile');
+    if(!tile||tile.id==='quality')return;
+    if(tile!==active)choose(tile);
+    else if(tile.id!=='clips'){remaining=duration[tile.id];arm()}
+  }
+  featureGrid.addEventListener('click',interact,true);
+  featureGrid.addEventListener('focusin',interact);
+  editor.addEventListener('blur',()=>{if(active?.id==='chat'){remaining=duration.chat;arm()}});
+  addEventListener('hashchange',()=>{
+    preferred=cards.find(el=>'#'+el.id===location.hash);
+    if(preferred&&!phone.matches)choose(preferred);
+  });
+  addEventListener('scroll',queue,{passive:true});
+  addEventListener('resize',queue);
+  phone.addEventListener('change',()=>{choose(active||cards[0],true);queue()});
+  document.addEventListener('visibilitychange',update);
+  document.addEventListener('live-review-freeze',update);
+  new MutationObserver(update).observe(dialog,{attributes:true,attributeFilter:['open']});
+  reduced.addEventListener('change',update);
+  measure();
+}
+
+function ownsStage(tile){
+  return featureActive(tile)&&featureGrid.classList.contains('running');
+}
+// Keep the clip demo independent of a user-supplied main concert.
+(()=>{
+  const files=[
+    ['assets/moment.mp4','assets/moment.jpg'],
+    ['assets/moment-mobile.mp4','assets/moment-mobile.jpg']
+  ];
+
+  function playback(){
+    if(!ownsStage(preview.parentElement)){
+      preview.pause();
+      return;
+    }
+    preview.play().catch(()=>{});
+  }
+  function selectFormat(){
+    const [url,poster]=files[Number(phone.matches)];
+    preview.muted=true;
+    preview.poster=poster;
+    preview.src=url;
+    playback();
+  }
+  selectFormat();
+  phone.addEventListener('change',selectFormat);
+  featureGrid.addEventListener('playback',playback);
+})();
+if(concertSource)loadConcert(concertSource);
+// The edit uses 30 fps timecode 00:03:24 and 00:07:19.
+const cuts=[0,114/30,229/30];
+function cameraPose(time,duration){
+  const t=time+0.0001;
+  const index=t<cuts[1]?0:t<cuts[2]?1:2;
+  const age=t-cuts[index], left=(cuts[index+1]||duration)-t;
+  const ramp=x=>Math.min(1,Math.max(0,x));
+  const ease=x=>{const u=ramp(x);return u*u*(3-2*u)};
+  const move=ease(1-left/(index===2 ? .94 : .72));
+  const arc=Math.sin(move*Math.PI);
+  const press=ease(1-left/.115)+1-ease(age/.17);
+  const click=ramp(age/.42);
+  return {index, row:index+move*(index===2?-2:1),
+    x:.66-.24*arc -1.02*ease((age-.4)/.86)*ease((left-.7)/.65),
+    y:.66+.12*ease((age-.4)/.86)*ease((left-.7)/.65),
+    scale:1-.17*press,button:1-.07*press,hit:1-click,ring:.48+1.04*ease(click)};
+}
+(()=>{
+  const box=$('#cameras'), clip=box.querySelector('video');
+  const buttons=all('#cameras button'),hand=box.querySelector('.cam-hand'),pulse=hand.firstElementChild;
+  let manual=false,previous=-1,handle=null;
+  const accurate='requestVideoFrameCallback' in clip;
+  function paint(time){
+    const p=cameraPose(time,clip.duration||412/30);
+    if(p.index!==previous){
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===p.index)));
+      previous=p.index;
+    }
+    const b=buttons[p.index];
+    buttons.forEach((el,i)=>el.style.scale=i===p.index?p.button:1);
+    hand.style.left=100*p.x+'%';
+    hand.style.top=(p.row*(buttons[1].offsetTop-buttons[0].offsetTop)+p.y*b.offsetHeight)+'px';
+    hand.style.scale=p.scale;
+    pulse.style.opacity=p.hit;
+    pulse.style.scale=p.ring;
+  }
+  function frame(_,data){
+    handle=null;
+    paint(data?.mediaTime??clip.currentTime);
+    if(!clip.paused)schedule();
+  }
+  function schedule(){
+    if(handle===null)handle=accurate?clip.requestVideoFrameCallback(frame):requestAnimationFrame(frame);
+  }
+  function sync(){
+    if(!ownsStage(box)){
+      clip.pause();return;
+    }
+    clip.play().catch(err=>{if(err.name==='NotAllowedError')box.classList.add('manual')});
+  }
+  clip.muted=true;
+  clip.addEventListener('playing',schedule);
+  clip.addEventListener('seeked',()=>paint(clip.currentTime));
+  buttons.forEach((b,i)=>b.onclick=()=>{
+    if(marking()||isFrozen())return;
+    manual=true;box.classList.add('manual');
+    clip.currentTime=cuts[i]+.001;paint(cuts[i]);sync();
+  });
+  clip.addEventListener('timeupdate',()=>{
+    if(manual&&clip.currentTime-cuts[previous]>.55){
+      manual=false;box.classList.remove('manual');if(reduced.matches)sync();
+    }
+  });
+  featureGrid.addEventListener('playback',sync);
+  new ResizeObserver(()=>paint(clip.currentTime)).observe(box);
+  paint(0);
+})();
+// Display the badges and chat demo only while their respective cards are visible.
+(()=>{
+  const quality=$('.quality'),chat=$('.chat'),list=$('.chat-lines');
+  const input=chat.querySelector('input'),send=chat.querySelector('button'),demo=$('.typing-demo');
+  const audience=['ещё одну 🙏','вот это бас','весь зал поёт','как же красиво','мурашки','что за трек?','это мой любимый','свет 🔥','хочу на бис','слышу весь зал'];
+  const drafts=['Пушечное выступление','Слушаю на повторе','Вот это финал 🔥','Жду ещё одну!'];
+  let timer=0,room=0,draft=0,step=0,typed=0;
+
+  function append(text){
+    const p=document.createElement('p');
+    p.textContent=text;
+    list.firstElementChild.remove();
+    list.append(p);
+    if(reduced.matches)return;
+    for(const line of list.children){
+      line.getAnimations().forEach(a=>a.cancel());
+      line.animate([{transform:'translateY('+list.clientHeight/3+'px)',opacity:line===p?0:1},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.18,.75,.22,1)'});
+    }
+  }
+  function next(){
+    timer=0;
+    if(!canRun())return;
+    if(step===0||step===2){
+      append(audience[room++%audience.length]);
+      step++;timer=setTimeout(next,step===1?850:680);
+    }else if(step===1){
+      const letters=Array.from(drafts[draft%drafts.length]);
+      demo.textContent=letters.slice(0,++typed).join('');
+      if(typed===letters.length)step++;
+      timer=setTimeout(next,step===2?160:60+Math.random()*65);
+    }else{
+      append(demo.textContent);
+      demo.textContent='';typed=step=0;draft++;
+      timer=setTimeout(next,1850);
+    }
+  }
+  function canRun(){return ownsStage(chat)&&!input.value&&!chat.contains(document.activeElement)}
+  function update(){
+    quality.classList.toggle('playing',ownsStage(quality));
+    send.disabled=!input.value.trim();
+    clearTimeout(timer);
+    if(!featureActive(chat)||reduced.matches||input.value||chat.contains(document.activeElement)){
+      demo.textContent='';typed=step=0;
+    }
+    if(canRun())timer=setTimeout(next,typed?120:850);
+  }
+  featureGrid.addEventListener('playback',update);
+  chat.addEventListener('focusin',update);
+  chat.addEventListener('focusout',()=>queueMicrotask(update));
+  input.addEventListener('input',update);
+  chat.onsubmit=e=>{
+    e.preventDefault();
+    if(!input.value.trim()||marking()||isFrozen())return;
+    append(input.value.trim());input.value='';input.blur();update();
+  };
+})();
+// The concert stays quiet between taps. Keep one bounded pool per audience.
+(()=>{
+  const zone=$('#reactions'),movie=zone.querySelector('video');
+  const icons=['assets/love.svg','assets/bolt.svg','assets/flame.svg'];
+  const live=new Set();
+  let timer,energy=0,last=-Infinity,sequence=0;
+  const rand=(min,max)=>min+Math.random()*(max-min);
+  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+  function emit(x,y,ambient,index=0){
+    if(live.size>=48){
+      const oldest=live.values().next().value;
+      oldest.getAnimations().forEach(a=>a.cancel());
+      oldest.remove();live.delete(oldest);
+    }
+    const el=new Image();
+    const kind=sequence++%3;
+    el.alt='';el.className='burst';el.src=icons[kind];el.draggable=false;
+    const size=ambient?rand(10,15):index?rand(8,15):20;
+    el.style.cssText='left:'+x+'%;top:'+y+'%;width:'+size+'%';
+    live.add(el);zone.append(el);
+    const reducedMotion=reduced.matches;
+    const peak=ambient ? .78 : 1, drift=rand(-1,1);
+    const travel=ambient?rand(38,59):Math.min(y+6,rand(34,66));
+    const side=clamp(x+drift*(ambient?12:24+energy*3),9,91)-x;
+    const tilt=rand(-18,18),arc=rand(-10,10);
+    // Convert horizontal distances to icon widths and vertical distances to tile heights.
+    const ratio=zone.clientHeight/Math.max(1,zone.clientWidth);
+    const point=(p,scale,opacity)=>{
+      const dx=(side*p+arc*Math.sin(p*Math.PI))*100/size;
+      const dy=(-travel*p+Math.max(0,15-y)*Math.sin(Math.PI*p))*ratio*100/size;
+      return {opacity,transform:'translate('+dx+'%,'+dy+'%) rotate('+(tilt*(p*2-1))+'deg) scale('+scale+')'};
+    };
+    const frames=reducedMotion?[{opacity:1},{opacity:0}]:[
+      {...point(0,.35,0),offset:0},
+      {...point(.045,1.12,peak),offset:.10},
+      {...point(.16,.97,peak),offset:.21},
+      {...point(.47,1,peak*.95),offset:.48},
+      {...point(.77,.85,peak*.68),offset:.75},
+      {...point(1,.54,0),offset:1}
+    ];
+    const fx=el.animate(frames,{duration:reducedMotion?260:ambient?rand(2450,3150):rand(1020,1570),delay:index*36,fill:'both'});
+    fx.onfinish=fx.oncancel=()=>{el.remove();live.delete(el)};
+  }
+  function background(){
+    if(performance.now()-last>520)emit(rand(64,86),rand(83,94),true);
+    timer=setTimeout(background,rand(840,1250));
+  }
+  function sync(){
+    clearTimeout(timer);
+    if(!ownsStage(zone)){
+      movie.pause();
+      if(!isFrozen())for(const el of live)el.getAnimations().forEach(a=>a.cancel());
+      return;
+    }
+    movie.play().catch(()=>{});
+    background();
+  }
+  movie.muted=true;
+  zone.addEventListener('click',e=>{
+    if(marking()||isFrozen())return;
+    if(movie.paused&&ownsStage(zone))movie.play().catch(()=>{});
+    const rect=zone.getBoundingClientRect();
+    const x=e.detail?(e.clientX-rect.left)*100/rect.width:70;
+    const y=e.detail?(e.clientY-rect.top)*100/rect.height:75;
+    const now=performance.now();
+    energy=Math.min(5,energy*Math.exp(-(now-last)/640)+1);
+    last=now;
+    const count=reduced.matches?1:2+Math.floor(energy*1.6);
+    for(let i=0;i<count;i++)emit(clamp(x,5,95),clamp(y,5,96),false,i);
+  });
+  featureGrid.addEventListener('playback',sync);
+})();
+installSequence();
+// Reveal the artist before the media, using distance scrolled instead of a timeout.
+const motion=all('.motion');
+const stories=new Set(all('#closer article'));
+function stage(distance,start,end){
+  const t=Math.max(0,Math.min(1,(distance-start)/(end-start)));
+  return (t*t*(3-2*t)).toFixed(3);
+}
+let scheduled=false;
+function refresh(){
+  scheduled=false;
+  if(document.documentElement.classList.contains("live-frozen"))return;
+  motion.forEach(section=>{
+    if(reduced.matches){
+      for(const key of ['--offset','--fold','--artist','--media'])section.style.removeProperty(key);
+      return;
+    }
+    const rect=section.getBoundingClientRect();
+    if(stories.has(section)){
+      const distance=(innerHeight-rect.top)/Math.min(innerHeight,rect.height*1.35);
+      section.style.setProperty('--artist',stage(distance,.035,.23));
+      section.style.setProperty('--media',stage(distance,.23,.50));
+    }
+    const offset=Math.min(1,Math.max(-1,(rect.top+rect.height*.5-innerHeight*.5)/innerHeight));
+    section.style.setProperty('--offset',offset.toFixed(3));
+    section.style.setProperty('--fold',Math.min(1,Math.max(0,offset*1.65)).toFixed(3));
+  });
+}
+function requestRefresh(){if(!scheduled){scheduled=true;requestAnimationFrame(refresh)}}
+addEventListener('scroll',requestRefresh,{passive:true});
+addEventListener('resize',requestRefresh);
+reduced.addEventListener('change',requestRefresh);
+refresh();
+const stack=$('.stack');
+$('#tickets').onpointermove=e=>{
+  if(document.documentElement.classList.contains('live-frozen')||reduced.matches||e.pointerType!=='mouse')return;
+  const rect=e.currentTarget.getBoundingClientRect();
+  stack.style.setProperty('--ry',((e.clientX/innerWidth-.5)*12)+'deg');
+  stack.style.setProperty('--rx',((.5-(e.clientY-rect.top)/rect.height)*9)+'deg');
+};
+$('#tickets').onpointerleave=()=>!document.documentElement.classList.contains('live-frozen')&&stack.removeAttribute('style');
+const finale=$('.end');
+new IntersectionObserver(([entry])=>finale.classList.toggle('in-view',entry.isIntersecting)).observe(finale);
+const reveal=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(!entry.isIntersecting)return;
+    const item=entry.target;
+    reveal.unobserve(item);
+    if(!reduced.matches)item.animate([{opacity:0,translate:'0 32px'},{opacity:1,translate:'0 0'}],{duration:760,delay:(Number(item.dataset.order)||0)*65,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});
+  });
+},{threshold:.08});
+all('.cards .card,.tile,.end>div,.wide h2').forEach(el=>{
+  if(el.matches('.card,.tile'))el.dataset.order=phone.matches?0:[...el.parentElement.children].indexOf(el);
+  reveal.observe(el);
+});
