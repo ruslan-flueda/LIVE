@@ -293,10 +293,39 @@ const preview=$('#preview');
     sound.setAttribute('aria-pressed',String(!video.muted));
     sound.setAttribute('aria-label',video.muted?'Включить звук':'Выключить звук');
   }
+  // Ease toward the visible fraction, including fast trackpad flicks.
+  let fadeFrame=0,lastFade=0;
+  function fadeVolume(now){
+    fadeFrame=0;
+    if(video.muted||video.paused)return;
+    const rect=player.getBoundingClientRect();
+    const height=Math.min(innerHeight,rect.height);
+    const shown=Math.min(innerHeight,rect.bottom)-Math.max(0,rect.top);
+    const x=height?Math.max(0,Math.min(1,shown/height)):0;
+    const target=visible?x*x*(3-2*x):0;
+    const elapsed=Math.max(0,now-lastFade);
+    lastFade=now;
+    const next=target+(video.volume-target)*Math.exp(-elapsed/75);
+    if(Math.abs(next-target)<.002){
+      video.volume=target;
+      if(!visible)video.pause();
+    }else{
+      video.volume=next;
+      fadeFrame=requestAnimationFrame(fadeVolume);
+    }
+  }
+  function queueFade(){
+    if(fadeFrame||video.muted||video.paused)return;
+    lastFade=performance.now();
+    fadeFrame=requestAnimationFrame(fadeVolume);
+  }
+  window.addEventListener('scroll',queueFade,{passive:true});
+  window.addEventListener('resize',queueFade);
   function playState(){
-    const stop=isFrozen()||paused||!visible||document.hidden||dialog.open;
-    player.classList.toggle('paused',stop);
-    if(stop){video.pause();return}
+    const stop=isFrozen()||paused||document.hidden||dialog.open;
+    player.classList.toggle('paused',stop||!visible);
+    if(stop||(!visible&&video.muted)){video.pause();return}
+    if(!visible){queueFade();return}
     video.play().catch(err=>{
       if(err.name==='NotAllowedError'&&!video.muted){
         video.muted=true;soundState();video.play().catch(()=>{});
@@ -306,11 +335,16 @@ const preview=$('#preview');
   video.muted=true;
   soundState();
   sound.onclick=()=>{
+    if(video.muted)video.volume=0;
     paused=false;video.muted=!video.muted;soundState();playState();
+    queueFade();
   };
-  video.onvolumechange=soundState;
+  video.onvolumechange=()=>{
+    if(sound.getAttribute('aria-pressed')!==String(!video.muted))soundState();
+  };
   video.onplaying=()=>{
     video.classList.add('ready');
+    queueFade();
     if(!raf)tick();
   };
   video.onseeked=()=>{if(!customURL)render(video.currentTime)};
