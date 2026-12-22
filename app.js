@@ -125,21 +125,37 @@ questions.forEach(([q,a],i)=>{
 
 // На соседних слайдах видны обложки, играет только центральный фрагмент.
 const carousel=$('#behind'),strip=$('.slides'),slides=all('.slides video');
-const clipPlay=$('.clip-play'),clipSound=$('.clip-sound'),steps=$('.clip-steps');
+const clipPlay=$('.clip-play'),steps=$('.clip-steps');
 const marking=()=>document.documentElement.classList.contains('live-marking');
-let soundOn=false;
+const previewStarts=slides.map(video=>Number(video.dataset.start));
+let fullClip=false;
 const wrap=(value,length)=>((value%length)+length)%length;
 let position=0,selected=0,animationId=0,drag=null,stopped=reduced.matches;
 let onScreen=false,trackpadAt=-Infinity;
-function drawSlides(){
+// Для двух материалов слева и справа нужен один и тот же сосед.
+// Дальнюю копию рисуем постером, не создавая ещё один видеоплеер.
+const mirrors=slides.map(video=>{
+  const poster=new Image();
+  poster.alt='';poster.draggable=false;poster.src=video.poster;
+  poster.setAttribute('aria-hidden','true');
+  strip.append(poster);
+  return poster;
+});
+function placeClip(node,x){
+  const distance=Math.abs(x);
+  node.hidden=distance>1.4;
+  if(node.hidden)return;
   const gap=phone.matches?87:69;
-  const length=slides.length;
-  slides.forEach((image,i)=>{
-    const x=wrap(i-position+length/2,length)-length/2;
-    const strength=Math.min(1,Math.abs(x));
-    image.style.transform='translateX('+(x*gap)+'vw) rotateY('+(-x*13)+'deg) scale('+(1-.07*strength)+')';
-    image.style.opacity=String(Math.max(0,1-strength*.55-Math.max(0,Math.abs(x)-1)));
-    image.style.zIndex=String(5-Math.round(Math.abs(x)*2));
+  const strength=Math.min(1,distance);
+  node.style.transform='translateX('+(x*gap)+'vw) rotateY('+(-x*16)+'deg) scale('+(1-.07*strength)+')';
+  node.style.opacity=String(1-.55*strength);
+  node.style.zIndex=String(5-Math.round(distance*2));
+}
+function drawSlides(){
+  slides.forEach((video,i)=>{
+    const x=wrap(i-position+1,2)-1;
+    placeClip(video,x);
+    placeClip(mirrors[i],x<0?x+2:x-2);
   });
 }
 function canPlayClip(){
@@ -147,42 +163,45 @@ function canPlayClip(){
 }
 function syncClips(){
   const active=slides[selected];
-  clipPlay.classList.toggle('paused',stopped);
-  clipPlay.setAttribute('aria-label',stopped?'Воспроизвести':'Пауза');
-  clipSound.setAttribute('aria-pressed',String(soundOn));
+  clipPlay.classList.toggle('show-play',!fullClip||stopped);
+  clipPlay.setAttribute('aria-label',!fullClip?'Смотреть целиком':stopped?'Продолжить':'Пауза');
   slides.forEach((video,i)=>{
     video.setAttribute('aria-hidden',String(i!==selected));
     steps.children[i].setAttribute('aria-current',String(i===selected));
     if(i!==selected)video.pause();
-    video.muted=i!==selected||!soundOn;
   });
   if(!canPlayClip()){active.pause();return}
+  if(!fullClip&&active.currentTime<previewStarts[selected]-.05)active.currentTime=previewStarts[selected];
   if(!active.paused)return;
   active.play().catch(err=>{
     if(err.name==='AbortError'||active!==slides[selected]||!canPlayClip())return;
-    if(err.name==='NotAllowedError'&&soundOn)soundOn=false;
-    else stopped=true;
+    stopped=true;
     syncClips();
   });
 }
 function toggleClip(){
-  stopped=!stopped;
+  if(!fullClip){
+    fullClip=true;
+    stopped=false;
+    slides[selected].currentTime=0;
+  }else stopped=!stopped;
   syncClips();
 }
 clipPlay.onclick=toggleClip;
-clipSound.onclick=()=>{
-  soundOn=!soundOn;
-  if(soundOn)stopped=false;
-  syncClips();
-};
 function moveSlide(next){
   if(isFrozen())return;
   cancelAnimationFrame(animationId);
   const previous=selected;
+  // Переносим обе координаты на один период при переходе через край.
   selected=wrap(next,slides.length);
-  if(previous!==selected&&slides[selected].currentTime)slides[selected].currentTime=0;
+  position+=selected-next;
+  if(previous!==selected){
+    fullClip=false;
+    if(reduced.matches)stopped=true;
+    if(slides[selected].readyState)slides[selected].currentTime=previewStarts[selected];
+  }
   const from=position;
-  const delta=wrap(selected-from+slides.length/2,slides.length)-slides.length/2;
+  const delta=selected-from;
   const start=performance.now();
   function frame(now){
     const t=reduced.matches?1:clampSlide((now-start)/650,0,1);
@@ -191,7 +210,7 @@ function moveSlide(next){
     drawSlides();
     if(t<1)animationId=requestAnimationFrame(frame);
     else slides.forEach((video,i)=>{
-      if(i!==selected&&video.currentTime)video.currentTime=0;
+      if(i!==selected&&video.readyState)video.currentTime=previewStarts[i];
     });
   }
   frame(start);syncClips();
@@ -200,8 +219,11 @@ const clampSlide=(v,min,max)=>Math.max(min,Math.min(v,max));
 slides.forEach((video,i)=>{
   const button=document.createElement('button');
   button.setAttribute('aria-label',video.getAttribute('aria-label'));
-  button.onclick=()=>moveSlide(i);
+  button.onclick=()=>{if(i!==selected)moveSlide(i)};
   steps.append(button);
+  video.addEventListener('timeupdate',()=>{
+    if(i===selected&&!fullClip&&canPlayClip()&&video.currentTime>=previewStarts[i]+6)moveSlide(i+1);
+  });
   video.addEventListener('ended',()=>{
     if(i===selected&&canPlayClip())moveSlide(i+1);
   });
@@ -233,13 +255,13 @@ function drop(e){
     const bounds=slides[selected].getBoundingClientRect();
     if(e.clientX<bounds.left)next=selected-1;
     else if(e.clientX>bounds.right)next=selected+1;
-    else {next=selected;stopped=!stopped}
+    else {next=selected;toggleClip()}
   }
   drag=null;strip.classList.remove('dragging');moveSlide(next);
 }
 ['pointerup','pointercancel','lostpointercapture'].forEach(type=>strip.addEventListener(type,drop));
 strip.addEventListener('wheel',e=>{
-  if(marking()||e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
+  if(drag||marking()||isFrozen()||e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
   e.preventDefault();
   if(Math.abs(e.deltaX)>4&&e.timeStamp-trackpadAt>620){
     trackpadAt=e.timeStamp;moveSlide(selected+Math.sign(e.deltaX));

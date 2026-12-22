@@ -38,7 +38,7 @@ nav a:hover{background:#ffffff14}
 .live,#sound{position:absolute;bottom:2.9%;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:40px;height:2.15vw;min-height:30px;font:500 max(13px,1.1vw) Arial;background:#ffffff24;backdrop-filter:blur(12px);padding:0 1.1vw}
 .live{left:1.7%}
 #sound{right:1.7%;min-width:48px;z-index:1}
-#sound[aria-pressed=false]::after,.clip-sound[aria-pressed=false]::after{content:"";position:absolute;width:18px;height:1.6px;background:#fff;box-shadow:0 1px 1px #0007;rotate:-45deg}
+#sound[aria-pressed=false]::after{content:"";position:absolute;width:18px;height:1.6px;background:#fff;box-shadow:0 1px 1px #0007;rotate:-45deg}
 #sound:hover{background:#ffffff42}
 i{display:inline-block;width:.44em;height:.44em;border-radius:50%;background:#ff2529;animation:pulse 2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 5px #ff252920}}
@@ -125,19 +125,22 @@ h3 img{width:10.9vw;aspect-ratio:1;object-fit:cover;flex:none;border-radius:50%}
 .shirts img:nth-child(3){width:28.5%;left:54.5%;top:23%;--drift:-9vw}
 .shirts img:nth-child(4){width:28%;left:71%;top:21%;--drift:-19vw}
 .shirts img:nth-child(5){width:13.7%;right:0;top:24%;--drift:-31vw}
-.backstage h3{margin-left:27.5%}
-#behind{position:relative;width:100%;margin:5.7vw auto 0;--slide-width:64.3vw;touch-action:pan-y pinch-zoom;outline-offset:-3px}
+.backstage h3{display:block;width:max-content;margin-left:23%;padding-top:10vw;font-size:2.9vw}
+.backstage h3 img{position:absolute;top:0;left:6vw}
+.backstage h3 span{display:block}
+.backstage h3 small{position:absolute;bottom:100%;left:17vw;white-space:nowrap}
+#behind{position:relative;width:100%;margin:4vw auto 0;--slide-width:64.3vw;touch-action:pan-y pinch-zoom;outline-offset:-3px}
 .slides{position:relative;height:calc(var(--slide-width) * .5625);overflow:hidden;cursor:grab;user-select:none;perspective:110vw}
 .slides.dragging{cursor:grabbing}
-.slides video{inset:0 auto auto 50%;width:var(--slide-width);height:100%;margin-left:calc(var(--slide-width) * -.5);object-fit:cover;border-radius:1.1vw;pointer-events:none;will-change:transform,opacity}
-.clip-controls{position:absolute;bottom:clamp(8px,1.1vw,22px);left:50%;translate:-50% 0;width:calc(var(--slide-width) - clamp(16px,2.2vw,44px));display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.slides>:is(video,img){position:absolute;inset:0 auto auto 50%;clip-path:url(#clip-lens);width:var(--slide-width);height:100%;margin-left:calc(var(--slide-width) * -.5);object-fit:cover;pointer-events:none;will-change:transform,opacity}
+.clip-controls{position:absolute;inset:0;pointer-events:none;--inset:clamp(8px,1.1vw,22px)}
 .clip-controls button{pointer-events:auto;display:grid;place-items:center;position:relative;height:clamp(36px,2.4vw,48px)}
-.clip-sound,.clip-play{min-width:clamp(40px,3.55vw,70px);border-radius:40px;background:#14141666;backdrop-filter:blur(12px)}
-.clip-sound:hover,.clip-play:hover{background:#141416aa}
-.clip-sound img{width:18px}
+.clip-controls .clip-play{position:absolute;left:calc((100% - var(--slide-width))/2 + var(--inset));bottom:var(--inset);width:clamp(40px,3.55vw,70px);border-radius:40px;background:#14141688;backdrop-filter:blur(8px)}
+.clip-play:hover{background:#141416aa}
 .clip-play::before{content:"";width:5px;height:13px;border-inline:4px solid}
-.clip-play.paused::before{width:0;height:0;border:7px solid transparent;border-left:11px solid white;border-right:0;margin-left:3px}
-.clip-steps{display:flex}
+.clip-controls .clip-play.show-play{top:50%;left:50%;bottom:auto;translate:-50% -50%;width:clamp(48px,5.6vw,86px);height:auto;aspect-ratio:1;border-radius:50%}
+.clip-play.show-play::before{width:0;height:0;border:clamp(10px,1.35vw,22px) solid transparent;border-left:clamp(16px,2.4vw,36px) solid white;border-right:0;margin-left:3px}
+.clip-steps{position:absolute;bottom:var(--inset);left:50%;translate:-50% 0;display:flex}
 .clip-steps button{width:clamp(30px,3.2vw,60px);padding:0 3px}
 .clip-steps button::before{content:"";width:100%;height:4px;border-radius:4px;background:#ffffff66;box-shadow:0 1px 5px #0005}
 .clip-steps button:is(:hover,[aria-current=true])::before{background:white}
@@ -343,10 +346,12 @@ dialog[open]{animation:open .3s}
   .merch{width:min(100%,520px);margin:auto;aspect-ratio:402/373;height:auto}
   .merch h3{margin-right:var(--gutter)}
   .shirts{top:21%;left:-40%;right:0}
-  .backstage h3{margin:auto;width:var(--rail)}
+  .backstage h3{margin:auto;padding-top:min(16vw,86px);font-size:clamp(18px,5.3vw,27px)}
+  .backstage h3 img{left:0}
+  .backstage h3 small{left:min(18vw,96px)}
   .backstage h3 span{max-width:12em}
   #behind{--slide-width:82vw;margin-top:8vw}
-  .slides video{border-radius:var(--rad)}
+
   #tickets{height:145vw}
   .stack{inset:0 -28%}
   .ticket h2{font-size:5.7vw;white-space:nowrap}
