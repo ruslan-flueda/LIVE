@@ -28,8 +28,8 @@
 <feBlend mode="normal" in2="shape" result="effect1_innerShadow_434_2821"/>
 </filter>
 <linearGradient id="paint0_linear_434_2821" x1="-4.29529e-07" y1="31.4764" x2="102" y2="12.5236" gradientUnits="userSpaceOnUse">
-<stop stop-color="#E32E6A"/>
-<stop offset="1" stop-color="#D61C67"/>
+<stop stop-color="#E32E31"/>
+<stop offset="1" stop-color="#D61C1F"/>
 </linearGradient>
 </defs>
 </svg>
