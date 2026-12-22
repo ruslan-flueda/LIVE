@@ -38,7 +38,7 @@ nav a:hover{background:#ffffff14}
 .live,#sound{position:absolute;bottom:2.9%;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:40px;height:2.15vw;min-height:30px;font:500 max(13px,1.1vw) Arial;background:#ffffff24;backdrop-filter:blur(12px);padding:0 1.1vw}
 .live{left:1.7%}
 #sound{right:1.7%;min-width:48px;z-index:1}
-#sound[aria-pressed=false]::after{content:"";position:absolute;width:18px;height:1.6px;background:#fff;box-shadow:0 1px 1px #0007;rotate:-45deg}
+#sound[aria-pressed=false]::after,.clip-sound[aria-pressed=false]::after{content:"";position:absolute;width:18px;height:1.6px;background:#fff;box-shadow:0 1px 1px #0007;rotate:-45deg}
 #sound:hover{background:#ffffff42}
 i{display:inline-block;width:.44em;height:.44em;border-radius:50%;background:#ff2529;animation:pulse 2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 5px #ff252920}}
@@ -129,8 +129,18 @@ h3 img{width:10.9vw;aspect-ratio:1;object-fit:cover;flex:none;border-radius:50%}
 #behind{position:relative;width:100%;margin:5.7vw auto 0;--slide-width:64.3vw;touch-action:pan-y pinch-zoom;outline-offset:-3px}
 .slides{position:relative;height:calc(var(--slide-width) * .5625);overflow:hidden;cursor:grab;user-select:none;perspective:110vw}
 .slides.dragging{cursor:grabbing}
-.slides img:nth-child(4),.slides img:nth-child(5){clip-path:inset(1.2% round 1.1vw)}
-.slides img{position:absolute;left:50%;top:0;width:var(--slide-width);height:100%;margin-left:calc(var(--slide-width) * -.5);object-fit:cover;border-radius:1.1vw;pointer-events:none;will-change:transform,opacity}
+.slides video{inset:0 auto auto 50%;width:var(--slide-width);height:100%;margin-left:calc(var(--slide-width) * -.5);object-fit:cover;border-radius:1.1vw;pointer-events:none;will-change:transform,opacity}
+.clip-controls{position:absolute;bottom:clamp(8px,1.1vw,22px);left:50%;translate:-50% 0;width:calc(var(--slide-width) - clamp(16px,2.2vw,44px));display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.clip-controls button{pointer-events:auto;display:grid;place-items:center;position:relative;height:clamp(36px,2.4vw,48px)}
+.clip-sound,.clip-play{min-width:clamp(40px,3.55vw,70px);border-radius:40px;background:#14141666;backdrop-filter:blur(12px)}
+.clip-sound:hover,.clip-play:hover{background:#141416aa}
+.clip-sound img{width:18px}
+.clip-play::before{content:"";width:5px;height:13px;border-inline:4px solid}
+.clip-play.paused::before{width:0;height:0;border:7px solid transparent;border-left:11px solid white;border-right:0;margin-left:3px}
+.clip-steps{display:flex}
+.clip-steps button{width:clamp(30px,3.2vw,60px);padding:0 3px}
+.clip-steps button::before{content:"";width:100%;height:4px;border-radius:4px;background:#ffffff66;box-shadow:0 1px 5px #0005}
+.clip-steps button:is(:hover,[aria-current=true])::before{background:white}
 /* Keep the glow independent of the moving SVG tickets. */
 #tickets{position:relative;height:90vw;isolation:isolate}
 #tickets::before,#tickets::after{
@@ -336,8 +346,7 @@ dialog[open]{animation:open .3s}
   .backstage h3{margin:auto;width:var(--rail)}
   .backstage h3 span{max-width:12em}
   #behind{--slide-width:82vw;margin-top:8vw}
-  .slides img{border-radius:var(--rad)}
-  .slides img:nth-child(4),.slides img:nth-child(5){clip-path:inset(1.2% round var(--rad))}
+  .slides video{border-radius:var(--rad)}
   #tickets{height:145vw}
   .stack{inset:0 -28%}
   .ticket h2{font-size:5.7vw;white-space:nowrap}

@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Лайв — онлайн-концерты</title>
 <meta name="theme-color" content="#0a0a0b">
-<link rel="stylesheet" href="style.css?v=1.0.16">
-<script src="app.js?v=1.0.15" defer></script>
-<script src="review.js" defer></script>
+<link rel="stylesheet" href="style.css?v=1.0.17">
+<script src="app.js?v=1.0.17" defer></script>
+<script src="review.js?v=1.0.17" defer></script>
 </head>
 <body id="top">
 <header>
@@ -79,9 +79,19 @@
 <div class="call"><img src="assets/2678.png" alt="Видеовстреча Хаски со зрителем" loading="lazy" decoding="async"></div></article>
 <article class="merch motion"><h3><img src="assets/2676.jpg" alt="" loading="lazy"><span><small>Салуки</small>Ограниченный мерч</span></h3>
 <div class="shirts"><img loading="lazy" src="assets/2708.png" alt="Чёрная футболка"><img loading="lazy" src="assets/2709.png" alt="Брюки"><img loading="lazy" src="assets/2710.png" alt="Белая футболка"><img loading="lazy" src="assets/2711.png" alt="Серая футболка"><img loading="lazy" src="assets/2712.png" alt="Шорты"></div></article>
-<article class="backstage motion"><h3><img src="assets/2674.jpg" alt="" loading="lazy"><span><small>Слава Мерлоу</small>Эксклюзивные<br class="mobile-break"> материалы</span></h3>
+<article class="backstage motion" id="exclusive"><h3><img src="assets/sirotkin.jpg" alt="" loading="lazy"><span><small>Сироткин</small>Эксклюзивные<br class="mobile-break"> материалы</span></h3>
 <div id="behind" role="region" aria-roledescription="карусель" aria-keyshortcuts="ArrowLeft ArrowRight Space" aria-label="Эксклюзивные материалы" tabindex="0">
-<div class="slides"></div>
+<!-- Сироткин, VK Stadium 2023 · Hot Pixel Media · https://www.youtube.com/watch?v=7nGNe9J_JpM -->
+<div class="slides">
+<video muted playsinline preload="none" poster="assets/sirotkin-keys.jpg" src="assets/sirotkin-keys.mp4" aria-label="1 из 3 · Сироткин и клавиши"></video>
+<video muted playsinline preload="none" poster="assets/sirotkin-guitar.jpg" src="assets/sirotkin-guitar.mp4" aria-label="2 из 3 · Гитара и барабаны" aria-hidden="true"></video>
+<video muted playsinline preload="none" poster="assets/sirotkin-hall.jpg" src="assets/sirotkin-hall.mp4" aria-label="3 из 3 · Вид из зала и бас" aria-hidden="true"></video>
+</div>
+<div class="clip-controls">
+<button class="clip-play" aria-label="Пауза"></button>
+<div class="clip-steps"></div>
+<button class="clip-sound" aria-pressed="false" aria-label="Звук фрагментов"><img src="assets/2380.svg" alt=""></button>
+</div>
 </div></article>
 </section>
 <section id="tickets" class="motion">

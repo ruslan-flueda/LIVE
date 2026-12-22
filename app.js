@@ -108,39 +108,66 @@ questions.forEach(([q,a],i)=>{
   $('#faq').append(item);
 });
 
-// Автоматическая карусель с ручным вводом. У соседних кадров видны края.
-const carousel=$('#behind'),strip=$('.slides');
-const material=[
-  [2716,'За кулисами'],[2592,'На сцене'],[2490,'Красный свет'],[2374,'Портрет на сцене'],[2633,'Крупный план']
-];
-const slideImages=[];
+// На соседних слайдах видны обложки, играет только центральный фрагмент.
+const carousel=$('#behind'),strip=$('.slides'),slides=all('.slides video');
+const clipPlay=$('.clip-play'),clipSound=$('.clip-sound'),steps=$('.clip-steps');
+const marking=()=>document.documentElement.classList.contains('live-marking');
+let soundOn=false;
 const wrap=(value,length)=>((value%length)+length)%length;
-let position=0,selected=0,animationId=0,timer=0,drag=null,stopped=reduced.matches;
+let position=0,selected=0,animationId=0,drag=null,stopped=reduced.matches;
 let onScreen=false,trackpadAt=-Infinity;
 function drawSlides(){
   const gap=phone.matches?87:69;
-  const length=material.length;
-  slideImages.forEach((image,i)=>{
+  const length=slides.length;
+  slides.forEach((image,i)=>{
     const x=wrap(i-position+length/2,length)-length/2;
     const strength=Math.min(1,Math.abs(x));
     image.style.transform='translateX('+(x*gap)+'vw) rotateY('+(-x*13)+'deg) scale('+(1-.07*strength)+')';
     image.style.opacity=String(Math.max(0,1-strength*.55-Math.max(0,Math.abs(x)-1)));
     image.style.zIndex=String(5-Math.round(Math.abs(x)*2));
-    image.setAttribute('aria-hidden',String(i!==selected));
-
   });
 }
-function clock(){
-  clearTimeout(timer);
-  if(!stopped&&!drag&&!marking()&&!isFrozen()&&onScreen&&!document.hidden&&!dialog.open)
-    timer=setTimeout(()=>moveSlide(selected+1),4800);
+function canPlayClip(){
+  return !stopped&&!drag&&!marking()&&!isFrozen()&&onScreen&&!document.hidden&&!dialog.open;
 }
+function syncClips(){
+  const active=slides[selected];
+  clipPlay.classList.toggle('paused',stopped);
+  clipPlay.setAttribute('aria-label',stopped?'Воспроизвести':'Пауза');
+  clipSound.setAttribute('aria-pressed',String(soundOn));
+  slides.forEach((video,i)=>{
+    video.setAttribute('aria-hidden',String(i!==selected));
+    steps.children[i].setAttribute('aria-current',String(i===selected));
+    if(i!==selected)video.pause();
+    video.muted=i!==selected||!soundOn;
+  });
+  if(!canPlayClip()){active.pause();return}
+  if(!active.paused)return;
+  active.play().catch(err=>{
+    if(err.name==='AbortError'||active!==slides[selected]||!canPlayClip())return;
+    if(err.name==='NotAllowedError'&&soundOn)soundOn=false;
+    else stopped=true;
+    syncClips();
+  });
+}
+function toggleClip(){
+  stopped=!stopped;
+  syncClips();
+}
+clipPlay.onclick=toggleClip;
+clipSound.onclick=()=>{
+  soundOn=!soundOn;
+  if(soundOn)stopped=false;
+  syncClips();
+};
 function moveSlide(next){
   if(isFrozen())return;
   cancelAnimationFrame(animationId);
-  selected=wrap(next,material.length);
+  const previous=selected;
+  selected=wrap(next,slides.length);
+  if(previous!==selected&&slides[selected].currentTime)slides[selected].currentTime=0;
   const from=position;
-  const delta=wrap(selected-from+material.length/2,material.length)-material.length/2;
+  const delta=wrap(selected-from+slides.length/2,slides.length)-slides.length/2;
   const start=performance.now();
   function frame(now){
     const t=reduced.matches?1:clampSlide((now-start)/650,0,1);
@@ -148,30 +175,35 @@ function moveSlide(next){
     if(t===1)position=selected;
     drawSlides();
     if(t<1)animationId=requestAnimationFrame(frame);
+    else slides.forEach((video,i)=>{
+      if(i!==selected&&video.currentTime)video.currentTime=0;
+    });
   }
-  frame(start);clock();
+  frame(start);syncClips();
 }
 const clampSlide=(v,min,max)=>Math.max(min,Math.min(v,max));
-material.forEach(([id,label],i)=>{
-  const img=new Image();
-  img.src=jpg(id);img.alt=label;img.draggable=false;img.loading='lazy';
-  img.setAttribute('aria-label','Кадр '+(i+1)+' · '+label);
-  strip.append(img);slideImages.push(img);
+slides.forEach((video,i)=>{
+  const button=document.createElement('button');
+  button.setAttribute('aria-label',video.getAttribute('aria-label'));
+  button.onclick=()=>moveSlide(i);
+  steps.append(button);
+  video.addEventListener('ended',()=>{
+    if(i===selected&&canPlayClip())moveSlide(i+1);
+  });
 });
 carousel.addEventListener('keydown',e=>{
-  if(e.key===' '){e.preventDefault();stopped=!stopped;clock();return}
+  if(e.key===' '&&e.target===carousel){e.preventDefault();toggleClip();return}
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
     e.preventDefault();moveSlide(selected+(e.key==='ArrowRight'?1:-1));
   }
 });
-const marking=()=>document.documentElement.classList.contains('live-marking');
-new MutationObserver(clock).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+new MutationObserver(syncClips).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 strip.addEventListener('pointerdown',e=>{
   if(e.button!==0||!e.isPrimary||marking()||isFrozen())return;
   cancelAnimationFrame(animationId);
-  drag={id:e.pointerId,x:e.clientX,from:position,at:e.timeStamp,width:slideImages[0].offsetWidth||innerWidth*.64};
+  drag={id:e.pointerId,x:e.clientX,from:position,at:e.timeStamp,width:slides[0].offsetWidth||innerWidth*.64};
   strip.setPointerCapture(e.pointerId);
-  strip.classList.add('dragging');clock();
+  strip.classList.add('dragging');syncClips();
 });
 strip.addEventListener('pointermove',e=>{
   if(e.pointerId!==drag?.id)return;
@@ -181,7 +213,13 @@ function drop(e){
   if(e.pointerId!==drag?.id)return;
   const distance=drag.x-e.clientX;
   const changed=e.type==='pointerup'&&(Math.abs(distance)>drag.width*.14||(Math.abs(distance)>25&&e.timeStamp-drag.at<350));
-  const next=changed?Math.round(drag.from)+Math.sign(distance):Math.round(position);
+  let next=changed?Math.round(drag.from)+Math.sign(distance):Math.round(position);
+  if(e.type==='pointerup'&&Math.abs(distance)<6){
+    const bounds=slides[selected].getBoundingClientRect();
+    if(e.clientX<bounds.left)next=selected-1;
+    else if(e.clientX>bounds.right)next=selected+1;
+    else {next=selected;stopped=!stopped}
+  }
   drag=null;strip.classList.remove('dragging');moveSlide(next);
 }
 ['pointerup','pointercancel','lostpointercapture'].forEach(type=>strip.addEventListener(type,drop));
@@ -192,12 +230,12 @@ strip.addEventListener('wheel',e=>{
     trackpadAt=e.timeStamp;moveSlide(selected+Math.sign(e.deltaX));
   }
 },{passive:false});
-new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;clock()},{threshold:.15}).observe(carousel);
+new IntersectionObserver(([entry])=>{onScreen=entry.intersectionRatio>=.15;syncClips()},{threshold:.15}).observe(carousel);
 function mediaState(){
   ringState();
   if(isFrozen())cancelAnimationFrame(animationId);
   else if(!drag&&position!==selected)moveSlide(selected);
-  clock();
+  syncClips();
 }
 new MutationObserver(mediaState).observe(dialog,{attributes:true,attributeFilter:['open']});
 document.addEventListener('live-review-freeze',mediaState);
@@ -205,7 +243,7 @@ document.addEventListener('visibilitychange',mediaState);
 reduced.addEventListener('change',()=>{stopped=reduced.matches;mediaState()});
 addEventListener('resize',drawSlides);
 phone.addEventListener('change',()=>{drawSlides();renderRing();requestRefresh()});
-drawSlides();
+drawSlides();syncClips();
 
 $('#privacy').onclick=()=>show('Конфиденциальность','Этот прототип работает локально. Сообщения из демочата остаются на устройстве до перезагрузки страницы. Регистрация и платежи не подключены.');
 const menu=$('#menu'),nav=$('#nav');
