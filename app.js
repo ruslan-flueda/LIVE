@@ -324,7 +324,7 @@ function installSequence(){
   const duration={quality:1600,clips:6500,reactions:2500,chat:3000,cameras:cameraMs};
   let hovered=null;
   function advance(){
-    if(!running||phone.matches||hovered===active)return;
+    if(!running||phone.matches)return;
     const player=active.querySelector('video');
     if(player&&!player.paused&&!player.ended&&active.id==='clips'&&player.currentTime>0&&player.duration-player.currentTime>.2){
       remaining=1500;arm();return;
@@ -334,7 +334,7 @@ function installSequence(){
   function arm(){
     clearTimeout(timer);
     started=performance.now();
-    if(running&&!phone.matches&&hovered!==active&&!(active.id==='chat'&&document.activeElement===editor))
+    if(running&&!phone.matches&&!(active.id==='chat'&&document.activeElement===editor))
       timer=setTimeout(advance,Math.max(remaining,50));
   }
   function update(){
@@ -362,7 +362,7 @@ function installSequence(){
     remaining=duration[tile.id];
     const movie=tile.querySelector('video');
     if(movie){
-      movie.loop=phone.matches||tile===hovered||tile.id==='reactions';
+      movie.loop=phone.matches||tile.id==='reactions';
       if(tile.id!=='reactions'&&movie.readyState>0)movie.currentTime=0;
     }
     running=false;
@@ -396,24 +396,11 @@ function installSequence(){
           const r=tile.getBoundingClientRect();
           return e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom;
         });
-    if((card||null)===hovered&&(!card||card===active))return;
-    const previous=hovered;
+    // Remember the pointer's tile independently of the autoplay position.
+    if((card||null)===hovered)return;
     hovered=card||null;
-    const oldMovie=previous?.querySelector('video');
-    if(oldMovie)oldMovie.loop=phone.matches||previous.id==='reactions';
-    if(card){
-      choose(card);
-      clearTimeout(timer);
-      const movie=card.querySelector('video');
-      if(movie)movie.loop=true;
-      queue();
-    }else if(previous){
-      if(phone.matches)queue();
-      if(active===previous){
-        remaining=duration[previous.id];
-        arm();
-      }
-    }
+    if(card)choose(card,true);
+    if(card||phone.matches)queue();
   }
   for(const type of ['pointerover','pointermove','mousemove','pointercancel'])
     document.addEventListener(type,trackMouse,{capture:true,passive:true});
