@@ -135,7 +135,7 @@
         videoSeconds:vid.hidden?null:round(vid.currentTime),camera:document.querySelector('.cams [aria-pressed=true]')?.textContent,
         clipSeconds:round(document.querySelector('#preview').currentTime),
         faq:short(document.querySelector('.faq-item.open button')?.textContent),
-        slide:document.querySelector('.slides img[aria-hidden=false]')?.getAttribute('aria-label'),
+        slide:document.querySelector('.slides video[aria-hidden=false]')?.getAttribute('aria-label'),
         sound:document.querySelector('#sound')?.getAttribute('aria-pressed'),
         horizontalScroll:node.closest('.cards')?.scrollLeft||0,dialogScroll:modal.open?modal.scrollTop:0
       }

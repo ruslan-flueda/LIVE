@@ -1,22 +1,34 @@
 'use strict';
-// Подключение исходника, например 'assets/concert.mp4'.
-let concertSource = '';
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const phone=matchMedia("(max-width:760px)");
 const jpg = id => 'assets/' + id + '.jpg';
 const events = [
-  ['Noize MC',2450,'24 февраля'],['Хаски',2457,'14 марта'],['Ваня Дмитриенко',2464,'12 марта']
+  ['Noize MC',2450,'24 февраля'],['Хаски',2457,'14 марта'],['Akon','akon','8 марта']
 ];
 const artists = [
   ['Масло чёрного тмина',2834],['Манижа',2838],['Shortparis',2842],
   ['Sutra',2846],['Лил Кавказ',2850],['Саша де Буряк',2854]
 ];
+// Один массив на колонку, сверху вниз. Имена файлов в archive — ID видео на YouTube.
 const archive = [
-  ['Rammstein',2652],['Twenty One Pilots',2653],['Монеточка',2664],['Gorillaz',2655],
-  ['Хаски',2656],['Скриптонит',2657],['OG Buda',2658],['Концертный зал',2660],
-  ['Кино',2662],['Макс Корж',2663],['Noize MC',2654],['Ваня Дмитриенко',2665]
+  [['Rammstein',2652],['Молчат Дома','archive/DHbn44-Bg4o'],['Kendrick Lamar','archive/KDorKy-13ak']],
+  [['Sabinē','archive/9D-NU-VUT1A'],['Сироткин',2657],['Coldplay','archive/GK6Hwl3WShg']],
+  [['Баста','archive/AmGL-MMCx_8'],['Bring Me The Horizon','archive/OGc9W-_C9u0'],['Монеточка',2664]],
+  [['Dua Lipa','archive/3DcoC8p9az8'],['Дайте танк (!)','archive/Y2v5eyJfKbw'],['Gorillaz',2655]],
+  [['кис-кис','archive/CTNMl_YLWFk'],['Масло чёрного тмина','archive/rkxFl02cPBg'],['Fred again..','archive/4iQmPv_dTI0']],
+  [['Billie Eilish','archive/iLXkFZJ3C8w'],['Хаски',2656],['Travis Scott','archive/FDD1krr9bZ8']],
+  [['Miyagi и Эндшпиль','archive/e4NtYlwaz48'],['Radiohead','archive/sWqDIZxO-nU'],['Макс Корж',2663]],
+  [['Linkin Park','archive/9PSo4PjbDbs'],['Shortparis','archive/_jHygyX8eZQ'],['Florence + the Machine','archive/mMTuXnLiZ2k']],
+  [['Ваня Дмитриенко',2665],['Arctic Monkeys','archive/8O_A59PIMt8'],['ЛСП','archive/YsHDkpqRZUc']],
+  [['Woodkid','archive/EPKkjUpwwGY'],['OG Buda',2658],['Cream Soda','archive/eW6e36UChMk']],
+  [['Jungle','archive/lS0WBxL6tUk'],['Земфира','archive/4xLOJ4N2GOM'],['Noize MC',2654]],
+  [['Twenty One Pilots',2653],['ATL','archive/VWVfZF0C5ck'],['Beyoncé и Jay-Z','archive/xDIVUq1vmRs']],
+  [['Кино',2662],['Mac DeMarco','archive/sAZJbZc8Xaw'],['Oxxxymiron','archive/pPe_jQtqCs0']],
+  [['Пошлая Молли','archive/iapTZdtgEb4'],['Концертный зал',2660],['Paramore','archive/GcTh0qZ0jWs']],
+  [['The Prodigy','archive/9-oqqgwYoSM'],['Lana Del Rey','archive/rLCPmF-uxb4'],['Metallica','archive/rt0DC7PFmMs']],
+  [['Tame Impala','archive/CnAslAITSD8'],['The Cure','archive/5YJ2H-5a09E'],['Буерак','archive/fSZbcl8CS9U']]
 ];
 const questions = [
   ['Сколько стоит билет на онлайн-концерт?','Есть бесплатные эфиры. Стоимость платных концертов зависит от программы и артиста.'],
@@ -27,15 +39,12 @@ const questions = [
   ['Можно ли вернуть билет, если планы изменились?','Условия возврата зависят от организатора. Проверь их перед покупкой билета.']
 ];
 const dialog = $('dialog'), content = $('.content');
-function show(title,description='',image=null,action=''){
+function show(title,description=''){
   content.innerHTML='<h2>'+title+'</h2>';
-  if(image) content.insertAdjacentHTML('beforeend','<img alt="'+title+'" src="'+jpg(image)+'">');
   if(description) content.insertAdjacentHTML('beforeend','<p>'+description+'</p>');
-  if(action) content.insertAdjacentHTML('beforeend',action);
   if(!dialog.open) dialog.showModal();
   dialog.scrollTop=0;
 }
-const goEvents = '<a class="pill" href="#events">К афише</a>';
 $('.close').onclick=()=>dialog.close();
 dialog.onclick=e=>{if(e.target.closest('a'))dialog.close()};
 dialog.addEventListener('click',e=>{
@@ -43,45 +52,26 @@ dialog.addEventListener('click',e=>{
   const r=dialog.getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
 });
-function detail([name,id,date]){
-  if(date)show(name,date+' · Онлайн-концерт. Продажа билетов пока не открыта.',id,'<a class="pill" href="#tickets">О билетах</a>');
-  else show(name,'',id,goEvents);
+function card([name,id,date]){
+  const item=document.createElement('article');
+  item.className='card';
+  item.innerHTML='<div><img src="'+jpg(id)+'" alt="" loading="lazy"></div>'+name+(date?'<small>'+date+'</small>':'');
+  return item;
 }
-function card(item,poster=false){
-  const [name,id,date]=item;
-  const b=document.createElement('button');
-  b.className='card';
-  const img='<img src="'+jpg(id)+'" alt="" loading="lazy">';
-  const cover=img;
-  b.innerHTML='<div>'+cover+'</div>'+name+(date?'<small>'+date+'</small>':'');
-  b.onclick=()=>detail(item);
-  return b;
-}
-events.forEach(item=>$('#posters').append(card(item,true)));
+events.forEach(item=>$('#posters').append(card(item)));
 artists.forEach(item=>$('#portraits').append(card(item)));
-all('[data-catalog]').forEach(button=>button.onclick=()=>{
-  const [label,items]={
-    events:['Афиша',[events[0],events[2],events[1]]],
-    artists:['Артисты',[...artists,...events.map(([n,i])=>[n,i])]],
-    archive:['Архив выступлений',archive]
-  }[button.dataset.catalog];
-  show(label);
-  const list=document.createElement('div');
-  list.className='list';
-  items.forEach(item=>list.append(card(item)));
-  content.append(list);
-});
 // Непрерывная внутренняя поверхность цилиндра. Маска задаёт дуги из макета.
 const wall=$('.wall');
 const isFrozen=()=>document.documentElement.classList.contains('live-frozen');
-const columnCount=16;
-const columns=Array.from({length:columnCount},(_,index)=>{
+const columnCount=archive.length;
+const columns=archive.map(previews=>{
   const column=document.createElement('div');
   column.className='reel';
-  for(let row=0;row<3;row++){
+  for(const [artist,id] of previews){
     const image=new Image();
-    image.alt='';image.decoding='async';image.draggable=false;
-    image.src=jpg(archive[row*4+index%4][1]);
+    image.alt=artist;image.decoding='async';image.draggable=false;
+    image.fetchPriority='low';
+    image.src=jpg(id);
     column.append(image);
   }
   wall.append(column);
@@ -133,39 +123,80 @@ questions.forEach(([q,a],i)=>{
   $('#faq').append(item);
 });
 
-// Автоматическая карусель с ручным вводом. У соседних кадров видны края.
-const carousel=$('#behind'),strip=$('.slides');
-const material=[
-  [2716,'За кулисами'],[2592,'На сцене'],[2490,'Красный свет'],[2374,'Портрет на сцене'],[2633,'Крупный план']
-];
-const slideImages=[];
+// На соседних слайдах видны обложки, играет только центральный фрагмент.
+const carousel=$('#behind'),strip=$('.slides'),slides=all('.slides video');
+const marking=()=>document.documentElement.classList.contains('live-marking');
+const previewStarts=slides.map(video=>Number(video.dataset.start));
+let fullClip=false;
 const wrap=(value,length)=>((value%length)+length)%length;
-let position=0,selected=0,animationId=0,timer=0,drag=null,stopped=reduced.matches;
+let position=0,selected=0,animationId=0,drag=null,stopped=reduced.matches;
 let onScreen=false,trackpadAt=-Infinity;
-function drawSlides(){
+// Для двух материалов слева и справа нужен один и тот же сосед.
+// Дальнюю копию рисуем постером, не создавая ещё один видеоплеер.
+const mirrors=slides.map(video=>{
+  const poster=new Image();
+  poster.alt='';poster.draggable=false;poster.src=video.poster;
+  poster.setAttribute('aria-hidden','true');
+  strip.append(poster);
+  return poster;
+});
+function placeClip(node,x){
+  const distance=Math.abs(x);
+  node.hidden=distance>1.4;
+  if(node.hidden)return;
   const gap=phone.matches?87:69;
-  const length=material.length;
-  slideImages.forEach((image,i)=>{
-    const x=wrap(i-position+length/2,length)-length/2;
-    const strength=Math.min(1,Math.abs(x));
-    image.style.transform='translateX('+(x*gap)+'vw) rotateY('+(-x*13)+'deg) scale('+(1-.07*strength)+')';
-    image.style.opacity=String(Math.max(0,1-strength*.55-Math.max(0,Math.abs(x)-1)));
-    image.style.zIndex=String(5-Math.round(Math.abs(x)*2));
-    image.setAttribute('aria-hidden',String(i!==selected));
-
+  const strength=Math.min(1,distance);
+  node.style.transform='translateX('+(x*gap)+'vw) rotateY('+(-x*16)+'deg) scale('+(1-.07*strength)+')';
+  node.style.opacity=String(1-.55*strength);
+  node.style.zIndex=String(5-Math.round(distance*2));
+}
+function drawSlides(){
+  slides.forEach((video,i)=>{
+    const x=wrap(i-position+1,2)-1;
+    placeClip(video,x);
+    placeClip(mirrors[i],x<0?x+2:x-2);
   });
 }
-function clock(){
-  clearTimeout(timer);
-  if(!stopped&&!drag&&!marking()&&!isFrozen()&&onScreen&&!document.hidden&&!dialog.open)
-    timer=setTimeout(()=>moveSlide(selected+1),4800);
+function canPlayClip(){
+  return !stopped&&!drag&&!marking()&&!isFrozen()&&onScreen&&!document.hidden&&!dialog.open;
+}
+function syncClips(){
+  const active=slides[selected];
+  slides.forEach((video,i)=>{
+    video.setAttribute('aria-hidden',String(i!==selected));
+    if(i!==selected)video.pause();
+  });
+  if(!canPlayClip()){active.pause();return}
+  if(!fullClip&&active.currentTime<previewStarts[selected]-.05)active.currentTime=previewStarts[selected];
+  if(!active.paused)return;
+  active.play().catch(err=>{
+    if(err.name==='AbortError'||active!==slides[selected]||!canPlayClip())return;
+    stopped=true;
+    syncClips();
+  });
+}
+function toggleClip(){
+  if(!fullClip){
+    fullClip=true;
+    stopped=false;
+    slides[selected].currentTime=0;
+  }else stopped=!stopped;
+  syncClips();
 }
 function moveSlide(next){
   if(isFrozen())return;
   cancelAnimationFrame(animationId);
-  selected=wrap(next,material.length);
+  const previous=selected;
+  // Переносим обе координаты на один период при переходе через край.
+  selected=wrap(next,slides.length);
+  position+=selected-next;
+  if(previous!==selected){
+    fullClip=false;
+    if(reduced.matches)stopped=true;
+    if(slides[selected].readyState)slides[selected].currentTime=previewStarts[selected];
+  }
   const from=position;
-  const delta=wrap(selected-from+material.length/2,material.length)-material.length/2;
+  const delta=selected-from;
   const start=performance.now();
   function frame(now){
     const t=reduced.matches?1:clampSlide((now-start)/650,0,1);
@@ -173,30 +204,34 @@ function moveSlide(next){
     if(t===1)position=selected;
     drawSlides();
     if(t<1)animationId=requestAnimationFrame(frame);
+    else slides.forEach((video,i)=>{
+      if(i!==selected&&video.readyState)video.currentTime=previewStarts[i];
+    });
   }
-  frame(start);clock();
+  frame(start);syncClips();
 }
 const clampSlide=(v,min,max)=>Math.max(min,Math.min(v,max));
-material.forEach(([id,label],i)=>{
-  const img=new Image();
-  img.src=jpg(id);img.alt=label;img.draggable=false;img.loading='lazy';
-  img.setAttribute('aria-label','Кадр '+(i+1)+' · '+label);
-  strip.append(img);slideImages.push(img);
+slides.forEach((video,i)=>{
+  video.addEventListener('timeupdate',()=>{
+    if(i===selected&&!fullClip&&canPlayClip()&&video.currentTime>=previewStarts[i]+6)moveSlide(i+1);
+  });
+  video.addEventListener('ended',()=>{
+    if(i===selected&&canPlayClip())moveSlide(i+1);
+  });
 });
 carousel.addEventListener('keydown',e=>{
-  if(e.key===' '){e.preventDefault();stopped=!stopped;clock();return}
+  if(e.key===' '&&e.target===carousel){e.preventDefault();toggleClip();return}
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
     e.preventDefault();moveSlide(selected+(e.key==='ArrowRight'?1:-1));
   }
 });
-const marking=()=>document.documentElement.classList.contains('live-marking');
-new MutationObserver(clock).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+new MutationObserver(syncClips).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 strip.addEventListener('pointerdown',e=>{
   if(e.button!==0||!e.isPrimary||marking()||isFrozen())return;
   cancelAnimationFrame(animationId);
-  drag={id:e.pointerId,x:e.clientX,from:position,at:e.timeStamp,width:slideImages[0].offsetWidth||innerWidth*.64};
+  drag={id:e.pointerId,x:e.clientX,from:position,at:e.timeStamp,width:slides[0].offsetWidth||innerWidth*.64};
   strip.setPointerCapture(e.pointerId);
-  strip.classList.add('dragging');clock();
+  strip.classList.add('dragging');syncClips();
 });
 strip.addEventListener('pointermove',e=>{
   if(e.pointerId!==drag?.id)return;
@@ -206,23 +241,43 @@ function drop(e){
   if(e.pointerId!==drag?.id)return;
   const distance=drag.x-e.clientX;
   const changed=e.type==='pointerup'&&(Math.abs(distance)>drag.width*.14||(Math.abs(distance)>25&&e.timeStamp-drag.at<350));
-  const next=changed?Math.round(drag.from)+Math.sign(distance):Math.round(position);
+  let next=changed?Math.round(drag.from)+Math.sign(distance):Math.round(position);
+  if(e.type==='pointerup'&&Math.abs(distance)<6){
+    const bounds=slides[selected].getBoundingClientRect();
+    if(e.clientX<bounds.left)next=selected-1;
+    else if(e.clientX>bounds.right)next=selected+1;
+    else {next=selected;toggleClip()}
+  }
   drag=null;strip.classList.remove('dragging');moveSlide(next);
 }
 ['pointerup','pointercancel','lostpointercapture'].forEach(type=>strip.addEventListener(type,drop));
 strip.addEventListener('wheel',e=>{
-  if(marking()||e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
+  if(drag||marking()||isFrozen()||e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
   e.preventDefault();
   if(Math.abs(e.deltaX)>4&&e.timeStamp-trackpadAt>620){
     trackpadAt=e.timeStamp;moveSlide(selected+Math.sign(e.deltaX));
   }
 },{passive:false});
-new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;clock()},{threshold:.15}).observe(carousel);
+new IntersectionObserver(([entry])=>{onScreen=entry.intersectionRatio>=.15;syncClips()},{threshold:.15}).observe(carousel);
+const meeting=$('.call video');
+let meetingVisible=false;
+function syncMeeting(){
+  if(!meetingVisible||document.hidden||dialog.open||isFrozen()||reduced.matches){
+    if(!meeting.paused)meeting.pause();
+    return;
+  }
+  if(meeting.paused)meeting.play().catch(()=>{ /* Остаётся статичная обложка. */ });
+}
+new IntersectionObserver(([entry])=>{
+  meetingVisible=entry.intersectionRatio>=.15;
+  syncMeeting();
+},{threshold:.15}).observe(meeting);
 function mediaState(){
+  syncMeeting();
   ringState();
   if(isFrozen())cancelAnimationFrame(animationId);
   else if(!drag&&position!==selected)moveSlide(selected);
-  clock();
+  syncClips();
 }
 new MutationObserver(mediaState).observe(dialog,{attributes:true,attributeFilter:['open']});
 document.addEventListener('live-review-freeze',mediaState);
@@ -230,9 +285,8 @@ document.addEventListener('visibilitychange',mediaState);
 reduced.addEventListener('change',()=>{stopped=reduced.matches;mediaState()});
 addEventListener('resize',drawSlides);
 phone.addEventListener('change',()=>{drawSlides();renderRing();requestRefresh()});
-drawSlides();
+drawSlides();syncClips();
 
-$('#price').onclick=()=>show('Концерты от 0 ₽','В афише будут бесплатные и платные эфиры. Цена билета и доступ к записи зависят от конкретного концерта.',null,goEvents);
 $('#privacy').onclick=()=>show('Конфиденциальность','Этот прототип работает локально. Сообщения из демочата остаются на устройстве до перезагрузки страницы. Регистрация и платежи не подключены.');
 const menu=$('#menu'),nav=$('#nav');
 function toggleMenu(open){
@@ -242,90 +296,180 @@ function toggleMenu(open){
 menu.onclick=()=>toggleMenu(nav.hidden);
 document.addEventListener('click',e=>{if(!menu.contains(e.target))toggleMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!nav.hidden){toggleMenu(false);menu.focus()}});
-const feed=$('#comments');
-const messages=[['taund_7','ОЛЕГ ДАЛ ЖАРУ'],['trapkid','этот флоу не спутать'],['sanya_808','басом снесло 🔥'],['k1ra.wav','жду Дежавю'],['tim','этот свет 🔥'],['anya','на повтор!'],['stereo','все здесь?'],['misha','ещё одну 🙏']];
-let messageIndex=0;
-function addComment(){
-  const [author,msg]=messages[messageIndex++%messages.length];
-  const p=document.createElement('p');
-  p.innerHTML='<span>'+author+': </span>'+msg;
-  feed.append(p);
-  if(feed.children.length>4)feed.firstElementChild.remove();
-}
-for(let i=0;i<4;i++)addComment();
-const video=$('#concert'),sound=$('#sound'),player=$('.player');
-const demoAudio=$('#demo-audio');
-demoAudio.volume=.62;
-let paused=reduced.matches,visible=true,soundOn=false;
-function soundState(){
-  sound.setAttribute('aria-pressed',String(soundOn));
-  sound.setAttribute('aria-label',soundOn?'Выключить звук':'Включить звук');
-  video.muted=!soundOn;
-}
-sound.onclick=()=>{
-  soundOn=!soundOn;
-  if(soundOn)paused=false;
-  soundState();playState();
-};
-soundState();
-function playState(){
-  const stop=document.documentElement.classList.contains("live-frozen")||paused||!visible||document.hidden||dialog.open;
-  player.classList.toggle('paused',stop);
-  if(!concertSource&&soundOn&&!stop){
-    if(demoAudio.paused)demoAudio.play().catch(()=>{if(!concertSource&&soundOn&&demoAudio.paused&&!player.classList.contains("paused")){soundOn=false;soundState()}});
-  }else demoAudio.pause();
-  if(concertSource){
-    if(stop)video.pause();
-    else video.play().catch(()=>{video.hidden=true});
-  }
-}
 const preview=$('#preview');
-function loadConcert(url){
-  concertSource=url;
-  video.onplaying=()=>{video.hidden=false;sound.hidden=false};
-  video.onerror=()=>{
-    video.hidden=true;soundOn=false;soundState();
-    concertSource='';
-    show('Не получилось открыть ролик','Попробуй MP4 с видеокодеком H.264.');
+(()=>{
+  const video=$('#concert'),sound=$('#sound'),player=$('.player');
+  const feed=$('#comments'),fx=$('.hero-fx');
+  // First frame of each concert in the 30 fps master.
+  const scenes=[
+    [0,'Хаски', ['flame','bolt','flame','love'], .59, [
+      'Хаскиии','вы видите эту маску?','мне уже страшно ахах','свет в такт 🔥',
+      'как он в ней читает','этот флоу ни с чем не спутать','Дима 🖤','в наушниках вообще жесть']],
+    [209,'Cream Soda', ['spark','love','bolt','spark'], .49, [
+      'ООО КРЕМ СОДА','добавьте баса','я уже встала с дивана','вот это свет',
+      'а будет «Плачу на техно»?','у меня кухня теперь клуб','кто тоже танцует?','соседи тоже уже']],
+    [412,'Сироткин', ['love','note','spark','love'], .81, [
+      'Сироткин ❤️','ребят тише','как же я люблю этот звук','ударные слышно так близко',
+      'Серёжа 🥹','этот тёплый свет…','весь зал поёт','можно я тут останусь']],
+    [634,'Linkin Park', ['bolt','flame','bolt','flame'], .43, [
+      'LINKIN PARK','Майк 🔥','врубаю погромче','я снова в 2007',
+      'слышите зал??','ЭМИЛИ','как она к ним вышла 😭','голос сорвал дома']],
+    [899,'Noize MC', ['bolt','note','flame','bolt'], .56, [
+      'ВАНЯЯЯ','Noize MC 🤘','вот он с гитарой','что за жилет ахаха',
+      'техника безопасности','как он успевает дышать','гитару погромче!','ну какой же он']],
+    [1155,'Boiler Room · Узбекистан', ['spark','bolt','flame','spark'], .46, [
+      'Boiler Room 🇺🇿','салом из Ташкента','кто знает трек?','мне нужен весь сет',
+      'ОПА','девушка слева это я','как он по пэдам лупит','таймкод сохранил']],
+    [1413,'Mac DeMarco', ['love','note','love','spark'], .85, [
+      'Mac DeMarco 🫶','мак в своей кепке','ну всё, я растаяла','как будто поёт на кухне',
+      'этот голос…','жду Chamber of Reflection','где моя гитара','ещё одну 🙏']]
+  ];
+  const users=['tim','anya','stereo','misha','taund_7','trapkid','sanya_808','k1ra.wav','dasha','aziz','mira','nikita'];
+  const particles=Array.from({length:4},()=>{
+    const el=document.createElement('div'),icon=new Image();
+    icon.alt='';el.append(icon);fx.append(el);
+    return {el,icon};
+  });
+  let lastScene=-1,lastLine=-1;
+  function render(time){
+    const frame=Math.floor(time*30+.001);
+    let scene=0;
+    while(scene+1<scenes.length&&frame>=scenes[scene+1][0])scene++;
+    const [start,,icons,period,lines]=scenes[scene];
+    const age=Math.max(0,time-start/30);
+    const line=Math.min(lines.length-4,Math.max(0,Math.floor(age/1.45)));
+    if(scene!==lastScene||line!==lastLine){
+      if(scene!==lastScene||line!==lastLine+1)feed.replaceChildren();
+      else feed.firstElementChild.remove();
+      for(let i=line+feed.children.length;i<line+4;i++){
+        const p=document.createElement('p'),name=document.createElement('span');
+        name.textContent=users[(scene*5+i)%users.length]+': ';
+        p.append(name,lines[i]);feed.append(p);
+      }
+      lastScene=scene;lastLine=line;
+    }
+    // Position each icon from media time so buffering and looping need no timers.
+    const beat=reduced.matches ? .25 : age/period+.25;
+    particles.forEach(({el,icon},i)=>{
+      const progress=(beat+i)%4/4;
+      const kind=icons[(Math.floor((beat+i)/4)+i)%4];
+      if(icon.dataset.kind!==kind){
+        icon.dataset.kind=kind;icon.src='assets/'+kind+'.svg';
+      }
+      const x=35+[0,113,50,157][i]+Math.sin(progress*6+i)*23;
+      const opacity=Math.min(1,progress*7,(1-progress)*4);
+      el.style.opacity=opacity;
+      el.style.transform='translate('+x+'%,'+(270-progress*345)+'%) rotate('+((progress-.5)*24*(i%2?1:-1))+'deg) scale('+((.88+i*.09)*(.6+.4*opacity))+')';
+    });
+  }
+  let visible=true,paused=reduced.matches,customURL='',raf=0;
+  function tick(){
+    raf=0;
+    if(video.paused||customURL)return;
+    render(video.currentTime);
+    raf=requestAnimationFrame(tick);
+  }
+  function soundState(){
+    sound.setAttribute('aria-pressed',String(!video.muted));
+    sound.setAttribute('aria-label',video.muted?'Включить звук':'Выключить звук');
+  }
+  // Ease toward the visible fraction, including fast trackpad flicks.
+  let fadeFrame=0,lastFade=0;
+  function fadeVolume(now){
+    fadeFrame=0;
+    if(video.muted||video.paused)return;
+    const rect=player.getBoundingClientRect();
+    const height=Math.min(innerHeight,rect.height);
+    const shown=Math.min(innerHeight,rect.bottom)-Math.max(0,rect.top);
+    const x=height?Math.max(0,Math.min(1,shown/height)):0;
+    const target=visible?x*x*(3-2*x):0;
+    const elapsed=Math.max(0,now-lastFade);
+    lastFade=now;
+    const next=target+(video.volume-target)*Math.exp(-elapsed/75);
+    if(Math.abs(next-target)<.002){
+      video.volume=target;
+      if(!visible)video.pause();
+    }else{
+      video.volume=next;
+      fadeFrame=requestAnimationFrame(fadeVolume);
+    }
+  }
+  function queueFade(){
+    if(fadeFrame||video.muted||video.paused)return;
+    lastFade=performance.now();
+    fadeFrame=requestAnimationFrame(fadeVolume);
+  }
+  window.addEventListener('scroll',queueFade,{passive:true});
+  window.addEventListener('resize',queueFade);
+  function playState(){
+    const stop=isFrozen()||paused||document.hidden||dialog.open;
+    player.classList.toggle('paused',stop||!visible);
+    if(stop||(!visible&&video.muted)){video.pause();return}
+    if(!visible){queueFade();return}
+    video.play().catch(err=>{
+      if(err.name==='NotAllowedError'&&!video.muted){
+        video.muted=true;soundState();video.play().catch(()=>{});
+      }
+    });
+  }
+  video.muted=true;
+  soundState();
+  sound.onclick=()=>{
+    if(video.muted)video.volume=0;
+    paused=false;video.muted=!video.muted;soundState();playState();
+    queueFade();
   };
-  video.src=url;
+  video.onvolumechange=()=>{
+    if(sound.getAttribute('aria-pressed')!==String(!video.muted))soundState();
+  };
+  video.onplaying=()=>{
+    video.classList.add('ready');
+    queueFade();
+    if(!raf)tick();
+  };
+  video.onseeked=()=>{if(!customURL)render(video.currentTime)};
+  video.onerror=()=>{
+    video.classList.remove('ready');
+    video.muted=true;soundState();
+    if(customURL)show('Не получилось открыть ролик','Попробуй MP4 с видеокодеком H.264.');
+  };
+  player.ondragover=e=>{e.preventDefault();player.classList.add('over')};
+  player.ondragleave=()=>player.classList.remove('over');
+  player.ondrop=e=>{
+    e.preventDefault();player.classList.remove('over');
+    const file=e.dataTransfer.files[0];
+    if(!file?.type.startsWith('video/'))return;
+    if(customURL)URL.revokeObjectURL(customURL);
+    customURL=URL.createObjectURL(file);
+    paused=false;video.muted=true;soundState();
+    $('.feed').hidden=true;
+    video.src=customURL;playState();
+  };
+  document.addEventListener('visibilitychange',playState);
+  document.addEventListener('live-review-freeze',()=>{playState();requestRefresh()});
+  new MutationObserver(playState).observe(dialog,{attributes:true,attributeFilter:['open']});
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;playState()}).observe(player);
+  reduced.addEventListener('change',()=>{paused=reduced.matches;playState()});
+  render(0);
+  if(!video.paused&&video.readyState>=2)video.onplaying();
   playState();
-
-}
-player.ondragover=e=>{e.preventDefault();player.classList.add('over')};
-player.ondragleave=()=>player.classList.remove('over');
-player.ondrop=e=>{
-  e.preventDefault();
-  player.classList.remove('over');
-  const file=e.dataTransfer.files[0];
-  if(!file?.type.startsWith('video/'))return;
-  if(concertSource.startsWith('blob:')) URL.revokeObjectURL(concertSource);
-  paused=false;
-  soundOn=false;soundState();
-  loadConcert(URL.createObjectURL(file));
-};
-
-document.addEventListener('visibilitychange',playState);
-document.addEventListener('live-review-freeze',()=>{playState();requestRefresh()});
-new MutationObserver(playState).observe(dialog,{attributes:true,attributeFilter:['open']});
-new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;playState()}).observe(player);
-setInterval(()=>{if(!phone.matches&&!player.classList.contains('paused'))addComment()},2800);
-
+})();
 // One playback owner for the feature grid. Desktop runs clockwise, mobile follows scroll.
 const featureGrid=$('#features .grid');
 const featureOrder=['quality','clips','reactions','chat','cameras'].map(id=>document.getElementById(id));
 const featureActive=tile=>tile.classList.contains('current');
+const cameraMs=9000;
 function installSequence(){
   const cards=featureOrder;
   let active=null,visible=false,running=false,remaining=0,started=0,timer=0,frame=0;
   let preferred=cards.find(el=>'#'+el.id===location.hash);
   const editor=$('#chat input');
-  const duration={quality:1600,clips:6500,reactions:1625,chat:6150,cameras:16500};
+  const duration={quality:1600,clips:6500,reactions:2500,chat:3000,cameras:cameraMs};
   let hovered=null;
   function advance(){
-    if(!running||phone.matches||hovered===active)return;
+    if(!running||phone.matches)return;
     const player=active.querySelector('video');
-    if(player&&!player.paused&&!player.ended&&active.id!=='reactions'&&player.currentTime>0&&player.duration-player.currentTime>.2){
+    if(player&&!player.paused&&!player.ended&&active.id==='clips'&&player.currentTime>0&&player.duration-player.currentTime>.2){
       remaining=1500;arm();return;
     }
     choose(cards[(cards.indexOf(active)+1)%cards.length]);
@@ -333,7 +477,7 @@ function installSequence(){
   function arm(){
     clearTimeout(timer);
     started=performance.now();
-    if(running&&!phone.matches&&hovered!==active&&!(active.id==='chat'&&document.activeElement===editor))
+    if(running&&!phone.matches&&!(active.id==='chat'&&document.activeElement===editor))
       timer=setTimeout(advance,Math.max(remaining,50));
   }
   function update(){
@@ -361,7 +505,7 @@ function installSequence(){
     remaining=duration[tile.id];
     const movie=tile.querySelector('video');
     if(movie){
-      movie.loop=phone.matches||tile===hovered||tile.id==='reactions';
+      movie.loop=phone.matches||tile.id==='reactions';
       if(tile.id!=='reactions'&&movie.readyState>0)movie.currentTime=0;
     }
     running=false;
@@ -395,24 +539,11 @@ function installSequence(){
           const r=tile.getBoundingClientRect();
           return e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom;
         });
-    if((card||null)===hovered&&(!card||card===active))return;
-    const previous=hovered;
+    // Remember the pointer's tile independently of the autoplay position.
+    if((card||null)===hovered)return;
     hovered=card||null;
-    const oldMovie=previous?.querySelector('video');
-    if(oldMovie)oldMovie.loop=phone.matches||previous.id==='reactions';
-    if(card){
-      choose(card);
-      clearTimeout(timer);
-      const movie=card.querySelector('video');
-      if(movie)movie.loop=true;
-      queue();
-    }else if(previous){
-      if(phone.matches)queue();
-      if(active===previous){
-        remaining=duration[previous.id];
-        arm();
-      }
-    }
+    if(card)choose(card,true);
+    if(card||phone.matches)queue();
   }
   for(const type of ['pointerover','pointermove','mousemove','pointercancel'])
     document.addEventListener(type,trackMouse,{capture:true,passive:true});
@@ -474,7 +605,7 @@ function ownsStage(tile){
   phone.addEventListener('change',selectFormat);
   featureGrid.addEventListener('playback',playback);
 })();
-if(concertSource)loadConcert(concertSource);
+
 // The edit uses 30 fps timecode 00:03:24 and 00:07:19.
 const cuts=[0,114/30,229/30];
 function cameraPose(time,duration){
@@ -526,6 +657,13 @@ function cameraPose(time,duration){
     clip.play().catch(err=>{if(err.name==='NotAllowedError')box.classList.add('manual')});
   }
   clip.muted=true;
+  // Scale media time so the filmed cuts and the animated controls stay in sync.
+  function setCameraSpeed(){
+    if(Number.isFinite(clip.duration)&&clip.duration>0)
+      clip.defaultPlaybackRate=clip.playbackRate=clip.duration*1000/cameraMs;
+  }
+  clip.addEventListener('loadedmetadata',setCameraSpeed);
+  setCameraSpeed();
   clip.addEventListener('playing',schedule);
   clip.addEventListener('seeked',()=>paint(clip.currentTime));
   buttons.forEach((b,i)=>b.onclick=()=>{
@@ -548,7 +686,7 @@ function cameraPose(time,duration){
   const input=chat.querySelector('input'),send=chat.querySelector('button'),demo=$('.typing-demo');
   const audience=['ещё одну 🙏','вот это бас','весь зал поёт','как же красиво','мурашки','что за трек?','это мой любимый','свет 🔥','хочу на бис','слышу весь зал'];
   const drafts=['Пушечное выступление','Слушаю на повторе','Вот это финал 🔥','Жду ещё одну!'];
-  let timer=0,room=0,draft=0,step=0,typed=0;
+  let timer=0,room=0,draft=0,typed=0;
 
   function append(text){
     const p=document.createElement('p');
@@ -564,17 +702,14 @@ function cameraPose(time,duration){
   function next(){
     timer=0;
     if(!canRun())return;
-    if(step===0||step===2){
-      append(audience[room++%audience.length]);
-      step++;timer=setTimeout(next,step===1?850:680);
-    }else if(step===1){
-      const letters=Array.from(drafts[draft%drafts.length]);
+    const letters=Array.from(drafts[draft%drafts.length]);
+    if(typed<letters.length){
       demo.textContent=letters.slice(0,++typed).join('');
-      if(typed===letters.length)step++;
-      timer=setTimeout(next,step===2?160:60+Math.random()*65);
+      if(typed===5)append(audience[room++%audience.length]);
+      timer=setTimeout(next,typed===letters.length?180:60+Math.random()*25);
     }else{
       append(demo.textContent);
-      demo.textContent='';typed=step=0;draft++;
+      demo.textContent='';typed=0;draft++;
       timer=setTimeout(next,1850);
     }
   }
@@ -584,9 +719,9 @@ function cameraPose(time,duration){
     send.disabled=!input.value.trim();
     clearTimeout(timer);
     if(!featureActive(chat)||reduced.matches||input.value||chat.contains(document.activeElement)){
-      demo.textContent='';typed=step=0;
+      demo.textContent='';typed=0;
     }
-    if(canRun())timer=setTimeout(next,typed?120:850);
+    if(canRun())next();
   }
   featureGrid.addEventListener('playback',update);
   chat.addEventListener('focusin',update);
@@ -671,9 +806,30 @@ function cameraPose(time,duration){
   featureGrid.addEventListener('playback',sync);
 })();
 installSequence();
-// Reveal the artist before the media, using distance scrolled instead of a timeout.
+const collage=$('.together');
+const collageStage=$('.collage-stage');
+const photos=all('.together picture');
+// Верхняя пара, затем боковые и нижние фото. На телефоне справа один кадр.
+const desktopPhotos=[0,4,1,5,2,3].map(i=>photos[i]);
+const mobilePhotos=[0,5,1,2,3].map(i=>photos[i]);
+let lastProgress=-1,lastSequence;
+function stageCollage(rect){
+  const sequence=phone.matches?mobilePhotos:desktopPhotos;
+  const hold=Math.max(1,rect.height-collageStage.offsetHeight);
+  const progress=Math.min(1,Math.max(0,-rect.top/hold));
+  if(progress===lastProgress&&sequence===lastSequence)return;
+  lastProgress=progress;
+  lastSequence=sequence;
+  // Один участок прокрутки на фото, последние 6% — собранный коллаж.
+  const step=progress*sequence.length/.94;
+  sequence.forEach((photo,i)=>{
+    const t=Math.max(0,Math.min(1,step-i));
+    photo.style.setProperty('--away',((1-t)**3 * (1+1.5*t)).toFixed(5));
+  });
+}
+collage.classList.add('pinned');
 const motion=all('.motion');
-const stories=new Set(all('#closer article'));
+const storyMedia=new Map(all('#closer article').map(section=>[section,section.querySelector(':scope > div')]));
 function stage(distance,start,end){
   const t=Math.max(0,Math.min(1,(distance-start)/(end-start)));
   return (t*t*(3-2*t)).toFixed(3);
@@ -681,17 +837,22 @@ function stage(distance,start,end){
 let scheduled=false;
 function refresh(){
   scheduled=false;
-  if(document.documentElement.classList.contains("live-frozen"))return;
+  if(isFrozen())return;
   motion.forEach(section=>{
     if(reduced.matches){
       for(const key of ['--offset','--fold','--artist','--media'])section.style.removeProperty(key);
       return;
     }
     const rect=section.getBoundingClientRect();
-    if(stories.has(section)){
-      const distance=(innerHeight-rect.top)/Math.min(innerHeight,rect.height*1.35);
-      section.style.setProperty('--artist',stage(distance,.035,.23));
-      section.style.setProperty('--media',stage(distance,.23,.50));
+    if(section===collage){stageCollage(rect);return}
+    const media=storyMedia.get(section);
+    if(media){
+      const track=section.parentElement.getBoundingClientRect();
+      // Разница координат растёт только во время фиксации. Последняя четверть — на чтение.
+      const pinned=(rect.top-track.top)/Math.max(1,track.height-rect.height);
+      const entry=(innerHeight-rect.top-media.offsetTop)/Math.min(innerHeight,rect.height*1.35);
+      section.style.setProperty('--media',stage(entry,0,.4));
+      section.style.setProperty('--artist',stage(pinned,.06,.74));
     }
     const offset=Math.min(1,Math.max(-1,(rect.top+rect.height*.5-innerHeight*.5)/innerHeight));
     section.style.setProperty('--offset',offset.toFixed(3));
