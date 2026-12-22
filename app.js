@@ -726,23 +726,22 @@ function cameraPose(time,duration){
   featureGrid.addEventListener('playback',sync);
 })();
 installSequence();
-// Reveal the artist before the media, using distance scrolled instead of a timeout.
 const collage=$('.together');
+const collageStage=$('.collage-stage');
 const photos=all('.together picture');
+const entranceOrder=[0,2,4,5,1,3];
+let lastProgress=-1;
 function stageCollage(rect){
-  // Replay only after the user scrolls all the way back above the section.
-  if(rect.top>=innerHeight){
-    collage.classList.remove('dropping');
-    return;
-  }
-  if(collage.classList.contains('dropping'))return;
-  if(innerHeight-rect.top<Math.min(innerHeight*.82,rect.height*.72))return;
-  const starts=photos.map(photo=>photo.offsetTop+photo.offsetHeight*1.35);
-  photos.forEach((photo,i)=>photo.style.setProperty('--start-y',-starts[i]+'px'));
-  collage.classList.add('dropping');
+  const hold=Math.max(1,rect.height-collageStage.offsetHeight);
+  const progress=Math.min(1,Math.max(0,-rect.top/hold));
+  if(progress===lastProgress)return;
+  lastProgress=progress;
+  photos.forEach((photo,i)=>{
+    const t=Math.max(0,Math.min(1,(progress-entranceOrder[i]*.062)/.42));
+    photo.style.setProperty('--away',Math.pow(1-t,3).toFixed(4));
+  });
 }
-collage.classList.add('staged');
-collage.addEventListener('focusin',()=>collage.classList.add('dropping'));
+collage.classList.add('pinned');
 const motion=all('.motion');
 const stories=new Set(all('#closer article'));
 function stage(distance,start,end){
@@ -759,7 +758,7 @@ function refresh(){
       return;
     }
     const rect=section.getBoundingClientRect();
-    if(section===collage)stageCollage(rect);
+    if(section===collage){stageCollage(rect);return}
     if(stories.has(section)){
       const distance=(innerHeight-rect.top)/Math.min(innerHeight,rect.height*1.35);
       section.style.setProperty('--artist',stage(distance,.035,.23));

@@ -68,15 +68,16 @@ i{display:inline-block;width:.44em;height:.44em;border-radius:50%;background:#ff
 
 .card small{display:block;color:#a6a6ab;font-size:14px;font-weight:400;margin-top:.14em}
 .together{position:relative;height:84vw;overflow:clip}
-.together div{position:absolute;top:28.6vw;width:100%;z-index:2}
+.collage-stage{position:relative;height:100%}
+.collage-stage>div{position:absolute;top:28.6vw;width:100%;z-index:2}
 .together a,.end a,#archive>.pill,.ticket .pill{margin-top:1.67vw}
 .together picture>img{width:100%;height:auto;transform:scale(1.03)}
-.together picture{display:block;overflow:hidden;position:absolute;border-radius:1.7vw;width:15.07%;transform:translateY(calc(var(--offset,0) * var(--depth,6vw)))}
+.together picture{display:block;overflow:hidden;position:absolute;border-radius:1.7vw;width:15.07%;transform:rotate(var(--angle,0deg))}
 .together picture:nth-child(1){top:9.306vw;left:6.042%;width:21.111%;}
-.together picture:nth-child(2){top:25.764vw;left:0;width:22.3%;border-radius:0 1.7vw 1.7vw 0;--depth:-4vw}
-.together picture:nth-child(3){top:48.333vw;left:26.319%;width:19.444%;--depth:9vw}
-.together picture:nth-child(4){top:58.75vw;left:40.0%;width:36.736%;--depth:3vw}
-.together picture:nth-child(5){top:17.778vw;left:86.528%;width:13.472%;border-radius:1.7vw 0 0 1.7vw;--depth:-6vw}
+.together picture:nth-child(2){top:25.764vw;left:0;width:22.3%;border-radius:0 1.7vw 1.7vw 0;}
+.together picture:nth-child(3){top:48.333vw;left:26.319%;width:19.444%;}
+.together picture:nth-child(4){top:58.75vw;left:40.0%;width:36.736%;}
+.together picture:nth-child(5){top:17.778vw;left:86.528%;width:13.472%;border-radius:1.7vw 0 0 1.7vw;}
 .together picture:nth-child(6){top:25.764vw;left:73.958%;width:20.556%;border-radius:2.1vw;}
 .grid{display:grid;gap:var(--gap);grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,26.67vw);margin-top:3.89vw}
 .tile{border-radius:1.39vw;position:relative;overflow:hidden;background:#242424;isolation:isolate}
@@ -288,17 +289,17 @@ dialog[open]{animation:open .3s}
   #posters .card:nth-child(2) img{object-position:left center}
   /* Фотографии держатся по краям, центральная часть сохраняет место для текста. */
   .together{margin:clamp(60px,19vw,90px) auto 0;max-width:520px;aspect-ratio:402/1057;height:auto;overflow:clip}
-  .together div{top:35.6%;padding-inline:var(--gutter)}
+  .collage-stage>div{top:35.6%;padding-inline:var(--gutter)}
   .together h2{line-height:.89;font-size:min(var(--title),6.74vw)}
   .together .pill{margin-top:24px;min-height:48px}
-  .together picture{right:auto;left:auto;aspect-ratio:auto;border-radius:clamp(13px,3.8vw,22px);transform:translateY(calc(var(--offset,0) * var(--depth,0px))) rotate(var(--angle))}
+  .together picture{right:auto;left:auto;aspect-ratio:auto;border-radius:clamp(13px,3.8vw,22px);transform:rotate(var(--angle))}
   .together picture:nth-child(2)>img{height:100%;object-fit:cover}
-  .together picture:nth-child(1){top:2.26%;width:39.7%;left:5.1%;--angle:-21.72deg;--depth:2vw;z-index:1}
-  .together picture:nth-child(2){top:10.4%;width:38.52%;height:16.1%;left:-2%;border-radius:0 min(4vw,20px) min(4vw,20px) 0;transform-origin:0 50%;border-top-left-radius:0;border-bottom-left-radius:0;--angle:12.14deg;--depth:-3vw}
-  .together picture:nth-child(3){top:53.55%;width:35.82%;left:26.3%;--angle:14.96deg;--depth:2vw;z-index:1}
-  .together picture:nth-child(4){top:61.3%;width:71.67%;left:45.3%;--angle:-8.21deg;--depth:-2vw}
+  .together picture:nth-child(1){top:2.26%;width:39.7%;left:5.1%;--angle:-21.72deg;z-index:1}
+  .together picture:nth-child(2){top:10.4%;width:38.52%;height:16.1%;left:-2%;border-radius:0 min(4vw,20px) min(4vw,20px) 0;transform-origin:0 50%;border-top-left-radius:0;border-bottom-left-radius:0;--angle:12.14deg;}
+  .together picture:nth-child(3){top:53.55%;width:35.82%;left:26.3%;--angle:14.96deg;z-index:1}
+  .together picture:nth-child(4){top:61.3%;width:71.67%;left:45.3%;--angle:-8.21deg;}
   .together picture:nth-child(5){display:none}
-  .together picture:nth-child(6){top:6.6%;width:44%;right:-25.5%;left:auto;border-radius:min(5vw,26px);--angle:-13.75deg;--depth:3vw}
+  .together picture:nth-child(6){top:6.6%;width:44%;right:-25.5%;left:auto;border-radius:min(5vw,26px);--angle:-13.75deg;}
   #features>h2{max-width:10em;margin:auto;line-height:.86}
   .grid{margin-top:clamp(54px,20vw,98px);grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:clamp(20px,6.2vw,30px)}
   .grid .tile{--clip-radius:clamp(17px,5vw,24px);grid-column:1;grid-row:auto;min-width:0;border-radius:clamp(17px,5vw,24px);width:100%;container-type:inline-size}
@@ -440,29 +441,34 @@ dialog[open]{animation:open .3s}
  #cameras:not(.current) .cam-hand{visibility:hidden}
 }
 
-/* Individual translate/rotate keep the existing parallax and mobile angles. */
+/* Center the copy while the first part of the scroll brings the photos in. */
 @media (prefers-reduced-motion:no-preference){
-  .together.staged:not(.dropping)>*{opacity:0;pointer-events:none}
-  .together picture:nth-child(1){--delay:120ms;--tilt:-6deg}
-  .together picture:nth-child(5){--delay:210ms;--tilt:5deg}
-  .together picture:nth-child(2){--delay:310ms;--tilt:4deg}
-  .together picture:nth-child(6){--delay:405ms;--tilt:-5deg}
-  .together picture:nth-child(3){--delay:515ms;--tilt:6deg}
-  .together picture:nth-child(4){--delay:620ms;--tilt:-4deg}
-  .together.dropping>picture{animation:photo-drop 860ms var(--delay) backwards}
-  .together.dropping>div{animation:collage-copy 470ms 680ms cubic-bezier(.2,.7,.25,1) backwards}
-  .together.staged:focus-within>div{animation:none;opacity:1}
-  html.live-frozen .together.dropping>*{animation-play-state:paused}
+  .together.pinned{
+    --hold:48svh;
+    --scene:max(100svh,calc(50svh + 50vw));
+    height:calc(var(--scene) + var(--hold));
+    aspect-ratio:auto;
+  }
+  .pinned .collage-stage{position:sticky;top:0;height:var(--scene)}
+  .pinned .collage-stage>div{top:50svh;translate:0 -50%}
+  .pinned picture{
+    --dx:0px;--dy:0px;--turn:5deg;
+    translate:calc(var(--dx) * var(--away,1)) calc(var(--dy) * var(--away,1));
+    rotate:calc(var(--turn) * var(--away,1));
+    pointer-events:none;
+  }
+  .together.pinned picture:nth-child(1){top:max(2svh,calc(50svh - 26vw));--dy:-110svh;--turn:-7deg}
+  .together.pinned picture:nth-child(2){top:calc(50svh - 9vw);--dx:-55vw}
+  .together.pinned picture:nth-child(3){top:calc(50svh + 11vw);--dx:-65vw;--turn:-5deg}
+  .together.pinned picture:nth-child(4){top:calc(50svh + 19vw);--dx:70vw}
+  .together.pinned picture:nth-child(5){top:max(2svh,calc(50svh - 22vw));--dy:-110svh}
+  .together.pinned picture:nth-child(6){top:calc(50svh - 9vw);--dx:55vw;--turn:-6deg}
 }
-@keyframes photo-drop{
-  0%{translate:0 var(--start-y,-130vh);rotate:var(--tilt);animation-timing-function:cubic-bezier(.33,.04,.68,.44)}
-  68%{translate:0 0;rotate:0deg;animation-timing-function:ease-out}
-  81%{translate:0 -4%;rotate:calc(var(--tilt) * -.12);animation-timing-function:ease-in}
-  93%{translate:0 0;rotate:0deg}
-  97%{translate:0 -.55%}
-  100%{translate:0 0;rotate:0deg}
-}
-@keyframes collage-copy{
-  from{opacity:0;translate:0 12px}
-  to{opacity:1;translate:0 0}
+@media (max-width:760px) and (prefers-reduced-motion:no-preference){
+  .together.pinned{--scene:max(100svh,calc(50svh + min(96vw,500px)))}
+  .together.pinned picture:nth-child(1){top:max(0px,calc(50svh - min(92vw,480px)))}
+  .together.pinned picture:nth-child(2){top:calc(50svh - min(74vw,385px));height:min(42vw,218px);--dx:-85vw}
+  .together.pinned picture:nth-child(3){top:calc(50svh + min(28vw,146px));--dx:-90vw}
+  .together.pinned picture:nth-child(4){top:calc(50svh + min(44vw,229px));--dx:90vw}
+  .together.pinned picture:nth-child(6){top:calc(50svh - min(87vw,452px));--dx:80vw}
 }
