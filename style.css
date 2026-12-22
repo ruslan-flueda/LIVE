@@ -1,6 +1,6 @@
-@font-face{font-family:Hauss;src:url(assets/Regular.otf);font-weight:400;font-display:swap}
-@font-face{font-family:Hauss;src:url(assets/Medium.otf);font-weight:500;font-display:swap}
-@font-face{font-family:Hauss;src:url(assets/Bold.otf);font-weight:700;font-display:swap}
+@font-face{font-family:Hauss;src:url(assets/Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Hauss;src:url(assets/Medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Hauss;src:url(assets/Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 *{box-sizing:border-box}
 :root{color-scheme:dark;--gap:1.389vw;--action-size:.875rem;--bg:#0a0a0b;--rad:1.15vw;--pink:#ff367e;scroll-behavior:smooth;scroll-padding-top:6vh}
 body,h1,h2,h3,p{margin:0}
@@ -414,7 +414,7 @@ dialog[open]{animation:open .3s}
 #reactions:focus-visible{outline-offset:-4px}
 .quality,.chat{container-type:inline-size}
 .quality{cursor:default;user-select:none;background:#171919}
-.quality::before{content:"";position:absolute;inset:-14%;background:linear-gradient(180deg,#12161020 40%,#090909c9 90%),url(assets/2616.jpg) center/cover;filter:blur(8cqw)}
+.quality::before{content:"";position:absolute;inset:-14%;background:linear-gradient(180deg,#12161020 40%,#090909c9 90%),url(assets/2616.webp) center/cover;filter:blur(8cqw)}
 .quality svg{position:absolute;width:84%;left:8%;top:41%;translate:0 -50%;overflow:visible}
 .quality .hd,.quality .hifi{transform-box:fill-box;transform-origin:center}
 .quality .cog{position:absolute;bottom:6%;left:50%;translate:-50% 0;width:16.5%;aspect-ratio:1;border-radius:4.7cqw;background:white;display:grid;place-items:center}
@@ -489,3 +489,9 @@ dialog[open]{animation:open .3s}
   .together.pinned picture:nth-child(4){top:calc(50svh + min(44vw,229px));--dx:90vw}
   .together.pinned picture:nth-child(6){top:calc(50svh - min(87vw,452px));--dx:80vw}
 }
+
+.intro:not([hidden]){
+  position:fixed;inset:0;z-index:9999;display:grid;place-items:center;
+  background:var(--bg);pointer-events:none;transition:opacity .2s ease-out;
+}
+.intro.done{opacity:0}

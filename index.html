@@ -4,11 +4,20 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Лайв — онлайн-концерты</title>
 <meta name="theme-color" content="#0a0a0b">
-<link rel="stylesheet" href="style.css?v=1.0.28">
-<script src="app.js?v=1.0.27" defer></script>
+<link rel="preload" href="assets/Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1.1.0">
+<script src="app.js?v=1.1.0" defer></script>
 <script src="review.js?v=1.0.17" defer></script>
 </head>
 <body id="top">
+<div class="intro" hidden aria-hidden="true"><img src="assets/2410.svg" alt="" width="96"></div>
+<script>
+  const intro=document.querySelector('.intro');
+  if(!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    intro.hidden=false;
+    setTimeout(()=>intro.remove(),1500);
+  }
+</script>
 <header>
 <button id="menu" aria-label="Меню" aria-expanded="false" aria-controls="nav"><img src="assets/2406.svg" alt=""></button>
 <a href="#top" aria-label="Лайв"><img src="assets/2410.svg" alt="Лайв" class="brand"></a>
@@ -17,8 +26,11 @@
 <main>
 <section class="hero">
 <div class="player">
-<img class="heroImage" alt="Выступление на сцене" src="assets/2374.jpg" fetchpriority="high">
-<video id="concert" playsinline muted loop autoplay preload="auto" src="assets/hero.mp4"></video>
+<img class="heroImage" alt="Выступление на сцене" src="assets/2374.webp" srcset="assets/2374-small.webp 800w, assets/2374.webp 1600w" sizes="(max-width:760px) 90vw, 86vw" fetchpriority="high">
+<video id="concert" playsinline muted loop autoplay preload="auto">
+  <source media="(max-width:760px)" src="assets/hero-mobile.mp4" type="video/mp4">
+  <source src="assets/hero.mp4?v=1.1.0" type="video/mp4">
+</video>
 <div class="feed"><div class="hero-fx" aria-hidden="true"></div><div id="comments" aria-hidden="true"></div></div>
 <div class="headline"><h1>Концерты из любой<br class="mobile-break"> точки<br class="desktop-break"> мира на твоём<br class="mobile-break"> устройстве</h1>
 <a class="pill" href="soon.html">Выбрать концерт</a></div>
@@ -35,7 +47,7 @@
 </section>
 <section class="together motion" id="together">
 <div class="collage-stage">
-<picture><img src="assets/room1.jpg" alt="" loading="lazy"></picture><picture><img src="assets/room2.jpg" alt="" loading="lazy"></picture><picture><img src="assets/room3.jpg" alt="" loading="lazy"></picture><picture><img src="assets/room4.jpg" alt="" loading="lazy"></picture><picture><img src="assets/room5.jpg" alt="" loading="lazy"></picture><picture><img src="assets/room6.jpg" alt="" loading="lazy"></picture>
+<picture><img src="assets/room1.webp" srcset="assets/room1-small.webp 480w, assets/room1.webp 1100w" sizes="(max-width:760px) 47vw, 32vw" alt="" loading="lazy"></picture><picture><img src="assets/room2.webp" srcset="assets/room2-small.webp 480w, assets/room2.webp 1100w" sizes="(max-width:760px) 47vw, 32vw" alt="" loading="lazy"></picture><picture><img src="assets/room3.webp" srcset="assets/room3-small.webp 480w, assets/room3.webp 1100w" sizes="(max-width:760px) 47vw, 32vw" alt="" loading="lazy"></picture><picture><img src="assets/room4.webp" srcset="assets/room4-small.webp 480w, assets/room4.webp 1100w" sizes="(max-width:760px) 47vw, 32vw" alt="" loading="lazy"></picture><picture><img src="assets/room5.webp" srcset="assets/room5-small.webp 480w, assets/room5.webp 1100w" sizes="(max-width:760px) 47vw, 32vw" alt="" loading="lazy"></picture><picture><img src="assets/room6.webp" srcset="assets/room6-small.webp 480w, assets/room6.webp 1100w" sizes="(max-width:760px) 47vw, 32vw" alt="" loading="lazy"></picture>
 <div><h2><span class="desktop-text">Будь в лайве, где бы<br> и с кем бы ты ни был</span><span class="mobile-text">Будьте в лайве, где бы<br>и с кем бы вы ни были</span></h2><a class="pill" href="soon.html"><span class="desktop-text">Как это работает</span><span class="mobile-text">Перейти</span></a></div>
 </div>
 </section>
@@ -56,8 +68,8 @@
 </g></svg>
 <span class="cog"><img src="assets/2629.svg" alt="" draggable="false"></span></div>
 <div class="rewind tile" id="clips"><video id="preview" muted playsinline loop preload="none" aria-label="Создание клипа. Курсор выделяет фрагмент на шкале и нажимает «Сохранить клип»"></video></div>
-<button type="button" class="react tile" id="reactions" aria-label="Отправить реакцию"><video muted playsinline loop preload="none" aria-hidden="true" poster="assets/reactions.jpg" src="assets/reactions.mp4"></video></button>
-<div class="cams tile" id="cameras"><video muted playsinline loop preload="metadata" poster="assets/cameras.jpg" src="assets/cameras.mp4" aria-label="Выступление с трёх камер"></video><div><button aria-label="Камера 1" aria-pressed="true">1</button><button aria-label="Камера 2" aria-pressed="false">2</button><button aria-label="Камера 3" aria-pressed="false">3</button><span class="cam-hand" aria-hidden="true"><i></i></span></div></div>
+<button type="button" class="react tile" id="reactions" aria-label="Отправить реакцию"><video muted playsinline loop preload="none" aria-hidden="true" poster="assets/reactions.webp" src="assets/reactions.mp4?v=1.1.0"></video></button>
+<div class="cams tile" id="cameras"><video muted playsinline loop preload="none" poster="assets/cameras.webp" src="assets/cameras.mp4?v=1.1.0" aria-label="Выступление с трёх камер"></video><div><button aria-label="Камера 1" aria-pressed="true">1</button><button aria-label="Камера 2" aria-pressed="false">2</button><button aria-label="Камера 3" aria-pressed="false">3</button><span class="cam-hand" aria-hidden="true"><i></i></span></div></div>
 <form class="chat tile" id="chat" aria-label="Демонстрация чата">
 <div class="chat-lines"><p>привет из Питера</p><p>все здесь?</p><p>звук просто космос</p></div>
 <label class="composer"><input aria-label="Сообщение в демочате" maxlength="70" placeholder="Напиши в чат…" autocomplete="off" enterkeyhint="send" required><span class="typing-demo" aria-hidden="true"></span><button type="submit" aria-label="Отправить" disabled>↑</button></label></form>
@@ -75,10 +87,10 @@
 </section>
 <section id="closer">
 <h2>Ближе к тем, кого слушаешь</h2>
-<div class="story-track"><article class="meet motion" id="meeting"><h3><a href="https://commons.wikimedia.org/wiki/File:Mountain_Goat,_Enchantments_Basin.jpg" target="_blank" rel="noopener noreferrer" title="Mountain Goat, Enchantments Basin — Adam Schneider · CC BY-SA 4.0"><img src="assets/kanye-goat.jpg" alt="Фото горного козла — Adam Schneider, CC BY-SA 4.0" loading="lazy"></a><span><small>Канье Уэст</small>Личные встречи</span></h3>
+<div class="story-track"><article class="meet motion" id="meeting"><h3><a href="https://commons.wikimedia.org/wiki/File:Mountain_Goat,_Enchantments_Basin.jpg" target="_blank" rel="noopener noreferrer" title="Mountain Goat, Enchantments Basin — Adam Schneider · CC BY-SA 4.0"><img src="assets/kanye-goat.webp" alt="Фото горного козла — Adam Schneider, CC BY-SA 4.0" loading="lazy"></a><span><small>Канье Уэст</small>Личные встречи</span></h3>
 <div class="call">
 <div class="call-frame">
-<video muted playsinline loop preload="none" poster="assets/meeting.jpg?v=1.0.24" src="assets/meeting.mp4?v=1.0.24" aria-label="Демонстрация видеовстречи с Канье Уэстом, монтаж"></video>
+<video muted playsinline loop preload="none" poster="assets/meeting.webp" src="assets/meeting.mp4?v=1.1.0" aria-label="Демонстрация видеовстречи с Канье Уэстом, монтаж"></video>
 <svg class="call-icons" viewBox="0 0 146 42" aria-hidden="true">
 <defs><clipPath id="call-windows" clipPathUnits="objectBoundingBox">
 <rect width=".495" height="1" rx=".027" ry=".05"/><rect x=".505" width=".495" height="1" rx=".027" ry=".05"/>
@@ -92,9 +104,9 @@
 <path fill="white" stroke="none" d="M117 25c-5 0-5-9 8-9s13 9 8 9h-3q-2 0-2-2v-2q-3-1-6 0v2q0 2-2 2z"/>
 </g></svg>
 </div></div></article></div>
-<div class="story-track"><article class="merch motion"><h3><img src="assets/2676.jpg" alt="" loading="lazy"><span><small>Салуки</small>Ограниченный мерч</span></h3>
+<div class="story-track"><article class="merch motion"><h3><img src="assets/2676.webp" alt="" loading="lazy"><span><small>Салуки</small>Ограниченный мерч</span></h3>
 <div class="shirts"><img loading="lazy" src="assets/2708.png" alt="Чёрная футболка"><img loading="lazy" src="assets/2709.png" alt="Брюки"><img loading="lazy" src="assets/2710.png" alt="Белая футболка"><img loading="lazy" src="assets/2711.png" alt="Серая футболка"><img loading="lazy" src="assets/2712.png" alt="Шорты"></div></article></div>
-<div class="story-track"><article class="backstage motion" id="exclusive"><h3><img src="assets/2674.jpg" alt="" loading="lazy"><span><small>Слава Мерлоу</small>Эксклюзивные<br class="mobile-break"> материалы</span></h3>
+<div class="story-track"><article class="backstage motion" id="exclusive"><h3><img src="assets/2674.webp" alt="" loading="lazy"><span><small>Слава Мерлоу</small>Эксклюзивные<br class="mobile-break"> материалы</span></h3>
 <div id="behind" role="region" aria-roledescription="карусель" aria-keyshortcuts="ArrowLeft ArrowRight Space" aria-label="Эксклюзивные материалы" tabindex="0">
 <svg width="0" height="0" aria-hidden="true" class="arc-mask"><defs>
 <clipPath id="clip-lens" clipPathUnits="objectBoundingBox">
@@ -102,8 +114,8 @@
 </clipPath>
 </defs></svg>
 <div class="slides">
-<video muted playsinline preload="none" poster="assets/slava-1.jpg" src="assets/slava-1.mp4" data-start="16.3" aria-label="1 из 2 · Слава Мерлоу за кадром"></video>
-<video muted playsinline preload="none" poster="assets/slava-2.jpg" src="assets/slava-2.mp4" data-start="12.8" aria-label="2 из 2 · Слава Мерлоу за пультом" aria-hidden="true"></video>
+<video muted playsinline preload="none" poster="assets/slava-1.webp" src="assets/slava-1.mp4?v=1.1.0" data-start="16.3" aria-label="1 из 2 · Слава Мерлоу за кадром"></video>
+<video muted playsinline preload="none" poster="assets/slava-2.webp" src="assets/slava-2.mp4?v=1.1.0" data-start="12.8" aria-label="2 из 2 · Слава Мерлоу за пультом" aria-hidden="true"></video>
 </div>
 </div></article></div>
 </section>
