@@ -1,143 +1,544 @@
 <!doctype html>
 <html lang="ru">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Лайв — онлайн-концерты</title>
-<meta name="theme-color" content="#0a0a0b">
-<link rel="preload" href="assets/Medium.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1.1.0">
-<script src="app.js?v=1.1.0" defer></script>
-<script src="review.js?v=1.0.17" defer></script>
-</head>
-<body id="top">
-<div class="intro" hidden aria-hidden="true"><img src="assets/2410.svg" alt="" width="96"></div>
-<script>
-  const intro=document.querySelector('.intro');
-  if(!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-    intro.hidden=false;
-    setTimeout(()=>intro.remove(),1500);
-  }
-</script>
-<header>
-<button id="menu" aria-label="Меню" aria-expanded="false" aria-controls="nav"><img src="assets/2406.svg" alt=""></button>
-<a href="#top" aria-label="Лайв"><img src="assets/2410.svg" alt="Лайв" class="brand"></a>
-<nav id="nav" hidden><a href="#events">События</a><a href="#features">Возможности</a><a href="#artists">Артисты</a><a href="#archive">Архив</a><a href="#tickets">Билеты</a><a href="#faq">Вопросы</a></nav>
-</header>
-<main>
-<section class="hero">
-<div class="player">
-<img class="heroImage" alt="Выступление на сцене" src="assets/2374.webp" srcset="assets/2374-small.webp 800w, assets/2374.webp 1600w" sizes="(max-width:760px) 90vw, 86vw" fetchpriority="high">
-<video id="concert" playsinline muted loop autoplay preload="auto">
-  <source media="(max-width:760px)" src="assets/hero-mobile.mp4" type="video/mp4">
-  <source src="assets/hero.mp4?v=1.1.0" type="video/mp4">
-</video>
-<div class="feed"><div class="hero-fx" aria-hidden="true"></div><div id="comments" aria-hidden="true"></div></div>
-<div class="headline"><h1>Концерты из любой<br class="mobile-break"> точки<br class="desktop-break"> мира на твоём<br class="mobile-break"> устройстве</h1>
-<a class="pill" href="soon.html">Выбрать концерт</a></div>
-<span class="live"><i></i>Live</span>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Лайв — онлайн-концерты</title>
+    <meta name="theme-color" content="#0a0a0b" />
+    <link rel="preload" href="assets/Medium.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/sections.css" />
+    <link rel="stylesheet" href="css/mobile.css" />
+    <link rel="stylesheet" href="css/effects.css" />
+    <link rel="modulepreload" href="js/shared.js" />
+    <link rel="modulepreload" href="js/content.js" />
+    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/review.js"></script>
+  </head>
+  <body id="top">
+    <div class="intro" hidden aria-hidden="true">
+      <img src="assets/2410.svg" alt="" width="96" />
+    </div>
+    <script>
+      if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const intro = document.querySelector('.intro');
+        intro.hidden = false;
+        setTimeout(() => intro.remove(), 1500);
+      }
+    </script>
+    <header>
+      <button id="menu" aria-label="Меню" aria-expanded="false" aria-controls="nav">
+        <img src="assets/2406.svg" alt="" />
+      </button>
+      <a href="#top" aria-label="Лайв"><img src="assets/2410.svg" alt="Лайв" class="brand" /></a>
+      <nav id="nav" hidden>
+        <a href="#events">События</a>
+        <a href="#features">Возможности</a>
+        <a href="#artists">Артисты</a>
+        <a href="#archive">Архив</a>
+        <a href="#tickets">Билеты</a>
+        <a href="#faq">Вопросы</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="player">
+          <img
+            class="heroImage"
+            alt="Выступление на сцене"
+            src="assets/2374.webp"
+            srcset="assets/2374-small.webp 800w, assets/2374.webp 1600w"
+            sizes="(max-width:760px) 90vw, 86vw"
+            fetchpriority="high"
+          />
+          <video id="concert" playsinline muted loop autoplay preload="auto">
+            <source media="(max-width:760px)" src="assets/hero-mobile.mp4" type="video/mp4" />
+            <source src="assets/hero.mp4?v=1.1.0" type="video/mp4" />
+          </video>
+          <div class="feed">
+            <div class="hero-fx" aria-hidden="true"></div>
+            <div id="comments" aria-hidden="true"></div>
+          </div>
+          <div class="headline">
+            <h1>
+              Концерты из любой
+              <br class="mobile-break" />
+              точки
+              <br class="desktop-break" />
+              мира на твоём
+              <br class="mobile-break" />
+              устройстве
+            </h1>
+            <a class="pill" href="soon.html">Выбрать концерт</a>
+          </div>
+          <span class="live">
+            <i></i>
+            Live
+          </span>
 
-<button id="sound" aria-pressed="false" aria-label="Включить звук"><img src="assets/2380.svg" alt=""></button>
-</div>
-</section>
-<section id="events" class="wide">
-<h2 class="live-title"><span>Скоро в</span> <img class="badge" src="assets/live-badge.png" alt="лайве" width="208" height="72"></h2>
-<p>Предстоящие концерты на платформе</p>
-<a class="more" href="soon.html">Смотреть все <span>›</span></a>
-<div class="cards" id="posters"></div>
-</section>
-<section class="together motion" id="together">
-<div class="collage-stage">
-<picture><img src="assets/room1.webp" srcset="assets/room1-small.webp 480w, assets/room1.webp 1100w" sizes="(max-width:760px) 47vw, 32vw" alt="" loading="lazy"></picture><picture><img src="assets/room2.webp" srcset="assets/room2-small.webp 480w, assets/room2.webp 1100w" sizes="(max-width:760px) 47vw, 32vw" alt="" loading="lazy"></picture><picture><img src="assets/room3.webp" srcset="assets/room3-small.webp 480w, assets/room3.webp 1100w" sizes="(max-width:760px) 47vw, 32vw" alt="" loading="lazy"></picture><picture><img src="assets/room4.webp" srcset="assets/room4-small.webp 480w, assets/room4.webp 1100w" sizes="(max-width:760px) 47vw, 32vw" alt="" loading="lazy"></picture><picture><img src="assets/room5.webp" srcset="assets/room5-small.webp 480w, assets/room5.webp 1100w" sizes="(max-width:760px) 47vw, 32vw" alt="" loading="lazy"></picture><picture><img src="assets/room6.webp" srcset="assets/room6-small.webp 480w, assets/room6.webp 1100w" sizes="(max-width:760px) 47vw, 32vw" alt="" loading="lazy"></picture>
-<div><h2><span class="desktop-text">Будь в лайве, где бы<br> и с кем бы ты ни был</span><span class="mobile-text">Будьте в лайве, где бы<br>и с кем бы вы ни были</span></h2><a class="pill" href="soon.html"><span class="desktop-text">Как это работает</span><span class="mobile-text">Перейти</span></a></div>
-</div>
-</section>
-<section id="features" class="wide">
-<h2>Всё, чтобы<br class="mobile-break"> наслаждаться<br class="mobile-break"> концертом</h2>
-<div class="grid">
-<div class="quality tile" id="quality" role="img" aria-label="Full HD и Hi Fi">
-<svg viewBox="0 0 264 159" fill="none" aria-hidden="true">
-<g class="hd"><g transform="matrix(.978148 -.207912 -.104528 .994522 36.3 48.3)">
-<rect width="202" height="60" rx="8" fill="#dd0000"/>
-<text x="101" y="44" text-anchor="middle" fill="#fff" font-family="Hauss,Arial,sans-serif" font-size="41" font-weight="500" textLength="177" lengthAdjust="spacingAndGlyphs">Full HD</text></g></g>
-<g class="hifi"><rect width="142.968" height="60" rx="8" transform="matrix(0.978148 -0.207912 -0.104528 0.994522 58.2717 98.7246)" fill="white"/>
-<rect width="3.2" height="7.2" rx="1.6" transform="matrix(0.978148 -0.207912 -0.104528 0.994522 67.2499 122.485)" fill="#0E0E0F"/>
-<rect width="3.2" height="16.8" rx="1.6" transform="matrix(0.978148 -0.207912 -0.104528 0.994522 73.2293 116.547)" fill="#0E0E0F"/>
-<rect width="3.2" height="28" rx="1.6" transform="matrix(0.978148 -0.207912 -0.104528 0.994522 79.2923 109.813)" fill="#0E0E0F"/>
-<rect width="3.2" height="12" rx="1.6" transform="matrix(0.978148 -0.207912 -0.104528 0.994522 83.9337 116.605)" fill="#0E0E0F"/>
-<path d="M95.5908 135.518L98.8766 104.255L104.447 103.071L103.056 116.306L117.304 113.277L118.695 100.043L124.28 98.8554L120.994 130.118L115.409 131.306L116.805 118.025L102.557 121.053L101.161 134.334L95.5908 135.518ZM126.812 128.882L129.276 105.435L134.711 104.279L132.247 127.727L126.812 128.882ZM132.359 101.526C131.498 101.709 130.788 101.576 130.228 101.128C129.67 100.67 129.434 100.028 129.52 99.2041C129.608 98.3696 129.993 97.5964 130.674 96.8844C131.357 96.1622 132.128 95.7097 132.989 95.5267C133.86 95.3416 134.57 95.4793 135.118 95.9398C135.678 96.388 135.914 97.0293 135.826 97.8638C135.739 98.6881 135.355 99.4613 134.672 100.184C134.001 100.893 133.229 101.341 132.359 101.526ZM148.563 124.258L151.849 92.9954L171.547 88.8084L171.048 93.5559L156.92 96.5589L156.028 105.046L168.805 102.331L168.306 107.078L155.529 109.794L154.133 123.074L148.563 124.258ZM173.096 119.044L175.56 95.5966L180.995 94.4414L178.531 117.889L173.096 119.044ZM178.643 91.688C177.782 91.871 177.072 91.7384 176.512 91.2902C175.953 90.8318 175.717 90.1905 175.804 89.3662C175.892 88.5317 176.276 87.7585 176.958 87.0465C177.641 86.3243 178.412 85.8717 179.273 85.6888C180.144 85.5037 180.854 85.6414 181.402 86.1018C181.962 86.55 182.198 87.1913 182.11 88.0258C182.023 88.8502 181.639 89.6234 180.956 90.3456C180.285 91.0554 179.513 91.5029 178.643 91.688Z" fill="#0E0E0F"/>
-</g></svg>
-<span class="cog"><img src="assets/2629.svg" alt="" draggable="false"></span></div>
-<div class="rewind tile" id="clips"><video id="preview" muted playsinline loop preload="none" aria-label="Создание клипа. Курсор выделяет фрагмент на шкале и нажимает «Сохранить клип»"></video></div>
-<button type="button" class="react tile" id="reactions" aria-label="Отправить реакцию"><video muted playsinline loop preload="none" aria-hidden="true" poster="assets/reactions.webp" src="assets/reactions.mp4?v=1.1.0"></video></button>
-<div class="cams tile" id="cameras"><video muted playsinline loop preload="none" poster="assets/cameras.webp" src="assets/cameras.mp4?v=1.1.0" aria-label="Выступление с трёх камер"></video><div><button aria-label="Камера 1" aria-pressed="true">1</button><button aria-label="Камера 2" aria-pressed="false">2</button><button aria-label="Камера 3" aria-pressed="false">3</button><span class="cam-hand" aria-hidden="true"><i></i></span></div></div>
-<form class="chat tile" id="chat" aria-label="Демонстрация чата">
-<div class="chat-lines"><p>привет из Питера</p><p>все здесь?</p><p>звук просто космос</p></div>
-<label class="composer"><input aria-label="Сообщение в демочате" maxlength="70" placeholder="Напиши в чат…" autocomplete="off" enterkeyhint="send" required><span class="typing-demo" aria-hidden="true"></span><button type="submit" aria-label="Отправить" disabled>↑</button></label></form>
-</div></section>
-<section id="artists" class="wide">
-<h2>Открой новые имена</h2><p>Артисты, о которых ты не слышал, но можешь полюбить</p>
-<div class="cards" id="portraits"></div><a class="pill" href="soon.html">Все артисты</a>
-</section>
-<section id="archive">
-<h2>Большой архив выступлений</h2><a class="pill" href="soon.html">Смотреть</a>
-<svg class="arc-mask" aria-hidden="true" width="0" height="0"><defs>
-<clipPath id="arc" clipPathUnits="objectBoundingBox"><path d="M0 0 Q.5 .205 1 0 V1 Q.5 .795 0 1 Z"/></clipPath>
-</defs></svg>
-<div class="wall" aria-hidden="true"></div>
-</section>
-<section id="closer">
-<h2>Ближе к тем, кого слушаешь</h2>
-<div class="story-track"><article class="meet motion" id="meeting"><h3><a href="https://commons.wikimedia.org/wiki/File:Mountain_Goat,_Enchantments_Basin.jpg" target="_blank" rel="noopener noreferrer" title="Mountain Goat, Enchantments Basin — Adam Schneider · CC BY-SA 4.0"><img src="assets/kanye-goat.webp" alt="Фото горного козла — Adam Schneider, CC BY-SA 4.0" loading="lazy"></a><span><small>Канье Уэст</small>Личные встречи</span></h3>
-<div class="call">
-<div class="call-frame">
-<video muted playsinline loop preload="none" poster="assets/meeting.webp" src="assets/meeting.mp4?v=1.1.0" aria-label="Демонстрация видеовстречи с Канье Уэстом, монтаж"></video>
-<svg class="call-icons" viewBox="0 0 146 42" aria-hidden="true">
-<defs><clipPath id="call-windows" clipPathUnits="objectBoundingBox">
-<rect width=".495" height="1" rx=".027" ry=".05"/><rect x=".505" width=".495" height="1" rx=".027" ry=".05"/>
-</clipPath></defs>
-<circle cx="21" cy="21" r="21" fill="#302523"/><circle cx="73" cy="21" r="21" fill="#302a26"/><circle cx="125" cy="21" r="21" fill="#d80000"/>
-<g fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round">
-<path d="M13 13l16 16M14.5 20a6.5 6.5 0 0 0 10 5.5M27.5 20l-.4 2M21 27v3m-3 0h6"/>
-<path fill="white" stroke="none" d="M18 15a3 3 0 0 1 6 0v6zM18 20v1a3 3 0 0 0 4 2.8z"/>
-<path fill="white" stroke="none" d="M63 16q0-2 2-2h3l2-2h6l2 2h3q2 0 2 2v11q0 2-2 2H65q-2 0-2-2z"/>
-<path stroke="#302a26" stroke-width="1.2" d="M68 21a5 5 0 0 1 9-2m0-2v2.5h-2.5M78 22a5 5 0 0 1-9 2m0 2v-2.5h2.5"/>
-<path fill="white" stroke="none" d="M117 25c-5 0-5-9 8-9s13 9 8 9h-3q-2 0-2-2v-2q-3-1-6 0v2q0 2-2 2z"/>
-</g></svg>
-</div></div></article></div>
-<div class="story-track"><article class="merch motion"><h3><img src="assets/2676.webp" alt="" loading="lazy"><span><small>Салуки</small>Ограниченный мерч</span></h3>
-<div class="shirts"><img loading="lazy" src="assets/2708.png" alt="Чёрная футболка"><img loading="lazy" src="assets/2709.png" alt="Брюки"><img loading="lazy" src="assets/2710.png" alt="Белая футболка"><img loading="lazy" src="assets/2711.png" alt="Серая футболка"><img loading="lazy" src="assets/2712.png" alt="Шорты"></div></article></div>
-<div class="story-track"><article class="backstage motion" id="exclusive"><h3><img src="assets/2674.webp" alt="" loading="lazy"><span><small>Слава Мерлоу</small>Эксклюзивные<br class="mobile-break"> материалы</span></h3>
-<div id="behind" role="region" aria-roledescription="карусель" aria-keyshortcuts="ArrowLeft ArrowRight Space" aria-label="Эксклюзивные материалы" tabindex="0">
-<svg width="0" height="0" aria-hidden="true" class="arc-mask"><defs>
-<clipPath id="clip-lens" clipPathUnits="objectBoundingBox">
-<path d="M.022 .024 Q.5 -.024 .978 .024 Q.993 .026 .994 .054 Q1.006 .5 .994 .946 Q.993 .974 .978 .976 Q.5 1.024 .022 .976 Q.007 .974 .006 .946 Q-.006 .5 .006 .054 Q.007 .026 .022 .024Z"/>
-</clipPath>
-</defs></svg>
-<div class="slides">
-<video muted playsinline preload="none" poster="assets/slava-1.webp" src="assets/slava-1.mp4?v=1.1.0" data-start="16.3" aria-label="1 из 2 · Слава Мерлоу за кадром"></video>
-<video muted playsinline preload="none" poster="assets/slava-2.webp" src="assets/slava-2.mp4?v=1.1.0" data-start="12.8" aria-label="2 из 2 · Слава Мерлоу за пультом" aria-hidden="true"></video>
-</div>
-</div></article></div>
-</section>
-<section id="tickets" class="motion">
-<div class="stack">
-<div class="paper"><img src="assets/2720.svg" alt=""><img src="assets/2745.svg" alt=""></div><div class="paper"><img src="assets/2750.svg" alt=""><img src="assets/2775.svg" alt=""></div>
-<div class="ticket"><img src="assets/2780.svg?v=1.0.12" alt=""><img src="assets/2820.svg" alt=""><img src="assets/2821.svg?v=1.0.12" alt="Лайв">
-<div><h2>Концерты от 0 ₽</h2><a class="pill" id="price" href="soon.html">Подробнее</a></div></div>
-</div>
-</section>
-<section id="faq" aria-label="Частые вопросы"></section>
-<section class="end"><div><h2 class="live-title"><span>Увидимся в</span> <img class="badge" src="assets/live-badge.png" alt="лайве" width="208" height="72"></h2><a class="pill" href="soon.html">Выбрать концерт</a></div></section>
-</main>
-<footer id="footer"><a href="mailto:Live@performace.com">Live@performace.com</a>
-<div class="footer-links">
-<div><a href="#events">События</a><a href="#artists">Артисты</a><a href="#tickets">Условия</a><a href="#faq">FAQ</a><a href="mailto:Live@performace.com">Поддержка</a></div>
-<div class="footer-socials">
-<a href="https://vk.ru/club244377490" target="_blank" rel="noopener noreferrer">ВКонтакте</a>
-<a href="https://dzen.ru/livenloveconcert" target="_blank" rel="noopener noreferrer">Дзен</a>
-<a href="https://t.me/livenloveconcert" target="_blank" rel="noopener noreferrer">Телеграм</a>
-</div>
-</div>
-<a href="#top">Наверх ↑</a><button id="privacy">Политика конфиденциальности</button><span>© 2026 «Лайв»</span></footer>
-<dialog aria-label="Подробности"><button class="close" aria-label="Закрыть">×</button><div class="content"></div></dialog>
-</body></html>
+          <button id="sound" aria-pressed="false" aria-label="Включить звук">
+            <img src="assets/2380.svg" alt="" />
+          </button>
+        </div>
+      </section>
+      <section id="events" class="wide">
+        <h2 class="live-title">
+          <span>Скоро в</span>
+          <img class="badge" src="assets/live-badge.png" alt="лайве" width="208" height="72" />
+        </h2>
+        <p>Предстоящие концерты на платформе</p>
+        <a class="more" href="soon.html">
+          Смотреть все
+          <span>›</span>
+        </a>
+        <div class="cards" id="posters"></div>
+      </section>
+      <section class="together motion" id="together">
+        <div class="collage-stage">
+          <picture>
+            <img
+              src="assets/room1.webp"
+              srcset="assets/room1-small.webp 480w, assets/room1.webp 1100w"
+              sizes="(max-width:760px) 47vw, 32vw"
+              alt=""
+              loading="lazy"
+            />
+          </picture>
+          <picture>
+            <img
+              src="assets/room2.webp"
+              srcset="assets/room2-small.webp 480w, assets/room2.webp 1100w"
+              sizes="(max-width:760px) 47vw, 32vw"
+              alt=""
+              loading="lazy"
+            />
+          </picture>
+          <picture>
+            <img
+              src="assets/room3.webp"
+              srcset="assets/room3-small.webp 480w, assets/room3.webp 1100w"
+              sizes="(max-width:760px) 47vw, 32vw"
+              alt=""
+              loading="lazy"
+            />
+          </picture>
+          <picture>
+            <img
+              src="assets/room4.webp"
+              srcset="assets/room4-small.webp 480w, assets/room4.webp 1100w"
+              sizes="(max-width:760px) 47vw, 32vw"
+              alt=""
+              loading="lazy"
+            />
+          </picture>
+          <picture>
+            <img
+              src="assets/room5.webp"
+              srcset="assets/room5-small.webp 480w, assets/room5.webp 1100w"
+              sizes="(max-width:760px) 47vw, 32vw"
+              alt=""
+              loading="lazy"
+            />
+          </picture>
+          <picture>
+            <img
+              src="assets/room6.webp"
+              srcset="assets/room6-small.webp 480w, assets/room6.webp 1100w"
+              sizes="(max-width:760px) 47vw, 32vw"
+              alt=""
+              loading="lazy"
+            />
+          </picture>
+          <div>
+            <h2>
+              <span class="desktop-text">
+                Будь в лайве, где бы
+                <br />
+                и с кем бы ты ни был
+              </span>
+              <span class="mobile-text">
+                Будьте в лайве, где бы
+                <br />
+                и с кем бы вы ни были
+              </span>
+            </h2>
+            <a class="pill" href="soon.html">
+              <span class="desktop-text">Как это работает</span>
+              <span class="mobile-text">Перейти</span>
+            </a>
+          </div>
+        </div>
+      </section>
+      <section id="features" class="wide">
+        <h2>
+          Всё, чтобы
+          <br class="mobile-break" />
+          наслаждаться
+          <br class="mobile-break" />
+          концертом
+        </h2>
+        <div class="grid">
+          <div class="quality tile" id="quality" role="img" aria-label="Full HD и Hi Fi">
+            <svg viewBox="0 0 264 159" fill="none" aria-hidden="true">
+              <g class="hd">
+                <g transform="matrix(.978148 -.207912 -.104528 .994522 36.3 48.3)">
+                  <rect width="202" height="60" rx="8" fill="#dd0000" />
+                  <text
+                    x="101"
+                    y="44"
+                    text-anchor="middle"
+                    fill="#fff"
+                    font-family="Hauss,Arial,sans-serif"
+                    font-size="41"
+                    font-weight="500"
+                    textLength="177"
+                    lengthAdjust="spacingAndGlyphs"
+                  >
+                    Full HD
+                  </text>
+                </g>
+              </g>
+              <g class="hifi">
+                <rect
+                  width="142.968"
+                  height="60"
+                  rx="8"
+                  transform="matrix(0.978148 -0.207912 -0.104528 0.994522 58.2717 98.7246)"
+                  fill="white"
+                />
+                <rect
+                  width="3.2"
+                  height="7.2"
+                  rx="1.6"
+                  transform="matrix(0.978148 -0.207912 -0.104528 0.994522 67.2499 122.485)"
+                  fill="#0E0E0F"
+                />
+                <rect
+                  width="3.2"
+                  height="16.8"
+                  rx="1.6"
+                  transform="matrix(0.978148 -0.207912 -0.104528 0.994522 73.2293 116.547)"
+                  fill="#0E0E0F"
+                />
+                <rect
+                  width="3.2"
+                  height="28"
+                  rx="1.6"
+                  transform="matrix(0.978148 -0.207912 -0.104528 0.994522 79.2923 109.813)"
+                  fill="#0E0E0F"
+                />
+                <rect
+                  width="3.2"
+                  height="12"
+                  rx="1.6"
+                  transform="matrix(0.978148 -0.207912 -0.104528 0.994522 83.9337 116.605)"
+                  fill="#0E0E0F"
+                />
+                <path
+                  d="M95.5908 135.518L98.8766 104.255L104.447 103.071L103.056 116.306L117.304 113.277L118.695 100.043L124.28 98.8554L120.994 130.118L115.409 131.306L116.805 118.025L102.557 121.053L101.161 134.334L95.5908 135.518ZM126.812 128.882L129.276 105.435L134.711 104.279L132.247 127.727L126.812 128.882ZM132.359 101.526C131.498 101.709 130.788 101.576 130.228 101.128C129.67 100.67 129.434 100.028 129.52 99.2041C129.608 98.3696 129.993 97.5964 130.674 96.8844C131.357 96.1622 132.128 95.7097 132.989 95.5267C133.86 95.3416 134.57 95.4793 135.118 95.9398C135.678 96.388 135.914 97.0293 135.826 97.8638C135.739 98.6881 135.355 99.4613 134.672 100.184C134.001 100.893 133.229 101.341 132.359 101.526ZM148.563 124.258L151.849 92.9954L171.547 88.8084L171.048 93.5559L156.92 96.5589L156.028 105.046L168.805 102.331L168.306 107.078L155.529 109.794L154.133 123.074L148.563 124.258ZM173.096 119.044L175.56 95.5966L180.995 94.4414L178.531 117.889L173.096 119.044ZM178.643 91.688C177.782 91.871 177.072 91.7384 176.512 91.2902C175.953 90.8318 175.717 90.1905 175.804 89.3662C175.892 88.5317 176.276 87.7585 176.958 87.0465C177.641 86.3243 178.412 85.8717 179.273 85.6888C180.144 85.5037 180.854 85.6414 181.402 86.1018C181.962 86.55 182.198 87.1913 182.11 88.0258C182.023 88.8502 181.639 89.6234 180.956 90.3456C180.285 91.0554 179.513 91.5029 178.643 91.688Z"
+                  fill="#0E0E0F"
+                />
+              </g>
+            </svg>
+            <span class="cog"><img src="assets/2629.svg" alt="" draggable="false" /></span>
+          </div>
+          <div class="rewind tile" id="clips">
+            <video
+              id="preview"
+              muted
+              playsinline
+              loop
+              preload="none"
+              aria-label="Создание клипа. Курсор выделяет фрагмент на шкале и нажимает «Сохранить клип»"
+            ></video>
+          </div>
+          <button type="button" class="react tile" id="reactions" aria-label="Отправить реакцию">
+            <video
+              muted
+              playsinline
+              loop
+              preload="none"
+              aria-hidden="true"
+              poster="assets/reactions.webp"
+              src="assets/reactions.mp4?v=1.1.0"
+            ></video>
+          </button>
+          <div class="cams tile" id="cameras">
+            <video
+              muted
+              playsinline
+              loop
+              preload="none"
+              poster="assets/cameras.webp"
+              src="assets/cameras.mp4?v=1.1.0"
+              aria-label="Выступление с трёх камер"
+            ></video>
+            <div>
+              <button aria-label="Камера 1" aria-pressed="true">1</button>
+              <button aria-label="Камера 2" aria-pressed="false">2</button>
+              <button aria-label="Камера 3" aria-pressed="false">3</button>
+              <span class="cam-hand" aria-hidden="true"><i></i></span>
+            </div>
+          </div>
+          <form class="chat tile" id="chat" aria-label="Демонстрация чата">
+            <div class="chat-lines">
+              <p>привет из Питера</p>
+              <p>все здесь?</p>
+              <p>звук просто космос</p>
+            </div>
+            <label class="composer">
+              <input
+                aria-label="Сообщение в демочате"
+                maxlength="70"
+                placeholder="Напиши в чат…"
+                autocomplete="off"
+                enterkeyhint="send"
+                required
+              />
+              <span class="typing-demo" aria-hidden="true"></span>
+              <button type="submit" aria-label="Отправить" disabled>↑</button>
+            </label>
+          </form>
+        </div>
+      </section>
+      <section id="artists" class="wide">
+        <h2>Открой новые имена</h2>
+        <p>Артисты, о которых ты не слышал, но можешь полюбить</p>
+        <div class="cards" id="portraits"></div>
+        <a class="pill" href="soon.html">Все артисты</a>
+      </section>
+      <section id="archive">
+        <h2>Большой архив выступлений</h2>
+        <a class="pill" href="soon.html">Смотреть</a>
+        <svg class="arc-mask" aria-hidden="true" width="0" height="0">
+          <defs>
+            <clipPath id="arc" clipPathUnits="objectBoundingBox">
+              <path d="M0 0 Q.5 .205 1 0 V1 Q.5 .795 0 1 Z" />
+            </clipPath>
+          </defs>
+        </svg>
+        <div class="wall" aria-hidden="true"></div>
+      </section>
+      <section id="closer">
+        <h2>Ближе к тем, кого слушаешь</h2>
+        <div class="story-track">
+          <article class="meet motion" id="meeting">
+            <h3>
+              <a
+                href="https://commons.wikimedia.org/wiki/File:Mountain_Goat,_Enchantments_Basin.jpg"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Mountain Goat, Enchantments Basin — Adam Schneider · CC BY-SA 4.0"
+              >
+                <img
+                  src="assets/kanye-goat.webp"
+                  alt="Фото горного козла — Adam Schneider, CC BY-SA 4.0"
+                  loading="lazy"
+                />
+              </a>
+              <span>
+                <small>Канье Уэст</small>
+                Личные встречи
+              </span>
+            </h3>
+            <div class="call">
+              <div class="call-frame">
+                <video
+                  muted
+                  playsinline
+                  loop
+                  preload="none"
+                  poster="assets/meeting.webp"
+                  src="assets/meeting.mp4?v=1.1.0"
+                  aria-label="Демонстрация видеовстречи с Канье Уэстом, монтаж"
+                ></video>
+                <svg class="call-icons" viewBox="0 0 146 42" aria-hidden="true">
+                  <defs>
+                    <clipPath id="call-windows" clipPathUnits="objectBoundingBox">
+                      <rect width=".495" height="1" rx=".027" ry=".05" />
+                      <rect x=".505" width=".495" height="1" rx=".027" ry=".05" />
+                    </clipPath>
+                  </defs>
+                  <circle cx="21" cy="21" r="21" fill="#302523" />
+                  <circle cx="73" cy="21" r="21" fill="#302a26" />
+                  <circle cx="125" cy="21" r="21" fill="#d80000" />
+                  <g fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round">
+                    <path
+                      d="M13 13l16 16M14.5 20a6.5 6.5 0 0 0 10 5.5M27.5 20l-.4 2M21 27v3m-3 0h6"
+                    />
+                    <path
+                      fill="white"
+                      stroke="none"
+                      d="M18 15a3 3 0 0 1 6 0v6zM18 20v1a3 3 0 0 0 4 2.8z"
+                    />
+                    <path
+                      fill="white"
+                      stroke="none"
+                      d="M63 16q0-2 2-2h3l2-2h6l2 2h3q2 0 2 2v11q0 2-2 2H65q-2 0-2-2z"
+                    />
+                    <path
+                      stroke="#302a26"
+                      stroke-width="1.2"
+                      d="M68 21a5 5 0 0 1 9-2m0-2v2.5h-2.5M78 22a5 5 0 0 1-9 2m0 2v-2.5h2.5"
+                    />
+                    <path
+                      fill="white"
+                      stroke="none"
+                      d="M117 25c-5 0-5-9 8-9s13 9 8 9h-3q-2 0-2-2v-2q-3-1-6 0v2q0 2-2 2z"
+                    />
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </article>
+        </div>
+        <div class="story-track">
+          <article class="merch motion">
+            <h3>
+              <img src="assets/2676.webp" alt="" loading="lazy" />
+              <span>
+                <small>Салуки</small>
+                Ограниченный мерч
+              </span>
+            </h3>
+            <div class="shirts">
+              <img loading="lazy" src="assets/2708.png" alt="Чёрная футболка" />
+              <img loading="lazy" src="assets/2709.png" alt="Брюки" />
+              <img loading="lazy" src="assets/2710.png" alt="Белая футболка" />
+              <img loading="lazy" src="assets/2711.png" alt="Серая футболка" />
+              <img loading="lazy" src="assets/2712.png" alt="Шорты" />
+            </div>
+          </article>
+        </div>
+        <div class="story-track">
+          <article class="backstage motion" id="exclusive">
+            <h3>
+              <img src="assets/2674.webp" alt="" loading="lazy" />
+              <span>
+                <small>Слава Мерлоу</small>
+                Эксклюзивные
+                <br class="mobile-break" />
+                материалы
+              </span>
+            </h3>
+            <div
+              id="behind"
+              role="region"
+              aria-roledescription="карусель"
+              aria-keyshortcuts="ArrowLeft ArrowRight Space"
+              aria-label="Эксклюзивные материалы"
+              tabindex="0"
+            >
+              <svg width="0" height="0" aria-hidden="true" class="arc-mask">
+                <defs>
+                  <clipPath id="clip-lens" clipPathUnits="objectBoundingBox">
+                    <path
+                      d="M.022 .024 Q.5 -.024 .978 .024 Q.993 .026 .994 .054 Q1.006 .5 .994 .946 Q.993 .974 .978 .976 Q.5 1.024 .022 .976 Q.007 .974 .006 .946 Q-.006 .5 .006 .054 Q.007 .026 .022 .024Z"
+                    />
+                  </clipPath>
+                </defs>
+              </svg>
+              <div class="slides">
+                <video
+                  muted
+                  playsinline
+                  preload="none"
+                  poster="assets/slava-1.webp"
+                  src="assets/slava-1.mp4?v=1.1.0"
+                  data-start="16.3"
+                  aria-label="1 из 2 · Слава Мерлоу за кадром"
+                ></video>
+                <video
+                  muted
+                  playsinline
+                  preload="none"
+                  poster="assets/slava-2.webp"
+                  src="assets/slava-2.mp4?v=1.1.0"
+                  data-start="12.8"
+                  aria-label="2 из 2 · Слава Мерлоу за пультом"
+                  aria-hidden="true"
+                ></video>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section id="tickets" class="motion">
+        <div class="stack">
+          <div class="paper">
+            <img src="assets/2720.svg" alt="" />
+            <img src="assets/2745.svg" alt="" />
+          </div>
+          <div class="paper">
+            <img src="assets/2750.svg" alt="" />
+            <img src="assets/2775.svg" alt="" />
+          </div>
+          <div class="ticket">
+            <img src="assets/2780.svg?v=1.0.12" alt="" />
+            <img src="assets/2820.svg" alt="" />
+            <img src="assets/2821.svg?v=1.0.12" alt="Лайв" />
+            <div>
+              <h2>Концерты от 0 ₽</h2>
+              <a class="pill" id="price" href="soon.html">Подробнее</a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="faq" aria-label="Частые вопросы"></section>
+      <section class="end">
+        <div>
+          <h2 class="live-title">
+            <span>Увидимся в</span>
+            <img class="badge" src="assets/live-badge.png" alt="лайве" width="208" height="72" />
+          </h2>
+          <a class="pill" href="soon.html">Выбрать концерт</a>
+        </div>
+      </section>
+    </main>
+    <footer id="footer">
+      <a href="mailto:Live@performace.com">Live@performace.com</a>
+      <div class="footer-links">
+        <div>
+          <a href="#events">События</a>
+          <a href="#artists">Артисты</a>
+          <a href="#tickets">Условия</a>
+          <a href="#faq">FAQ</a>
+          <a href="mailto:Live@performace.com">Поддержка</a>
+        </div>
+        <div class="footer-socials">
+          <a href="https://vk.ru/club244377490" target="_blank" rel="noopener noreferrer">
+            ВКонтакте
+          </a>
+          <a href="https://dzen.ru/livenloveconcert" target="_blank" rel="noopener noreferrer">
+            Дзен
+          </a>
+          <a href="https://t.me/livenloveconcert" target="_blank" rel="noopener noreferrer">
+            Телеграм
+          </a>
+        </div>
+      </div>
+      <a href="#top">Наверх ↑</a>
+      <button id="privacy">Политика конфиденциальности</button>
+      <span>© 2026 «Лайв»</span>
+    </footer>
+    <dialog aria-label="Подробности">
+      <button class="close" aria-label="Закрыть">×</button>
+      <div class="content"></div>
+    </dialog>
+
+    <!-- Общая разметка для карточек афиши, артистов и вопросов. Данные в js/content.js. -->
+    <template id="card-template">
+      <article class="card">
+        <div><img alt="" loading="lazy" /></div>
+      </article>
+    </template>
+    <template id="faq-template">
+      <div class="faq-item">
+        <button class="question" type="button" aria-expanded="false"></button>
+        <div class="answer" aria-hidden="true">
+          <div><p></p></div>
+        </div>
+      </div>
+    </template>
+  </body>
+</html>
