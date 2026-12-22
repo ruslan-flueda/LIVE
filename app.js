@@ -829,7 +829,7 @@ function stageCollage(rect){
 }
 collage.classList.add('pinned');
 const motion=all('.motion');
-const stories=new Set(all('#closer article'));
+const storyMedia=new Map(all('#closer article').map(section=>[section,section.querySelector(':scope > div')]));
 function stage(distance,start,end){
   const t=Math.max(0,Math.min(1,(distance-start)/(end-start)));
   return (t*t*(3-2*t)).toFixed(3);
@@ -845,10 +845,12 @@ function refresh(){
     }
     const rect=section.getBoundingClientRect();
     if(section===collage){stageCollage(rect);return}
-    if(stories.has(section)){
-      const distance=(innerHeight-rect.top)/Math.min(innerHeight,rect.height*1.35);
-      section.style.setProperty('--artist',stage(distance,.035,.23));
-      section.style.setProperty('--media',stage(distance,.23,.50));
+    const media=storyMedia.get(section);
+    if(media){
+      // Отсчёт от самого контента, без смещения от анимации и параллакса.
+      const distance=(innerHeight-rect.top-media.offsetTop)/Math.min(innerHeight,rect.height*1.35);
+      section.style.setProperty('--media',stage(distance,0,.24));
+      section.style.setProperty('--artist',stage(distance,.31,.51));
     }
     const offset=Math.min(1,Math.max(-1,(rect.top+rect.height*.5-innerHeight*.5)/innerHeight));
     section.style.setProperty('--offset',offset.toFixed(3));
