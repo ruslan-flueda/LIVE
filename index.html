@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Лайв — онлайн-концерты</title>
 <meta name="theme-color" content="#0a0a0b">
-<link rel="stylesheet" href="style.css?v=1.0.21">
-<script src="app.js?v=1.0.21" defer></script>
+<link rel="stylesheet" href="style.css?v=1.0.22">
+<script src="app.js?v=1.0.22" defer></script>
 <script src="review.js?v=1.0.17" defer></script>
 </head>
 <body id="top">
@@ -75,8 +75,23 @@
 </section>
 <section id="closer">
 <h2>Ближе к тем, кого слушаешь</h2>
-<article class="meet motion"><h3><img src="assets/2672.jpg" alt="" loading="lazy"><span><small>Хаски</small>Личные встречи</span></h3>
-<div class="call"><img src="assets/2678.png" alt="Видеовстреча Хаски со зрителем" loading="lazy" decoding="async"></div></article>
+<article class="meet motion" id="meeting"><h3><img src="assets/kanye.jpg" alt="" loading="lazy"><span><small>Канье Уэст</small>Личные встречи</span></h3>
+<div class="call">
+<div class="call-frame">
+<video muted playsinline loop preload="none" poster="assets/meeting.jpg?v=9702" src="assets/meeting.mp4?v=9702" aria-label="Демонстрация видеовстречи с Канье Уэстом, монтаж"></video>
+<svg class="call-icons" viewBox="0 0 146 42" aria-hidden="true">
+<defs><clipPath id="call-windows" clipPathUnits="objectBoundingBox">
+<rect width=".495" height="1" rx=".027" ry=".05"/><rect x=".505" width=".495" height="1" rx=".027" ry=".05"/>
+</clipPath></defs>
+<circle cx="21" cy="21" r="21" fill="#302523"/><circle cx="73" cy="21" r="21" fill="#302a26"/><circle cx="125" cy="21" r="21" fill="#d80000"/>
+<g fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round">
+<path d="M13 13l16 16M14.5 20a6.5 6.5 0 0 0 10 5.5M27.5 20l-.4 2M21 27v3m-3 0h6"/>
+<path fill="white" stroke="none" d="M18 15a3 3 0 0 1 6 0v6zM18 20v1a3 3 0 0 0 4 2.8z"/>
+<path fill="white" stroke="none" d="M63 16q0-2 2-2h3l2-2h6l2 2h3q2 0 2 2v11q0 2-2 2H65q-2 0-2-2z"/>
+<path stroke="#302a26" stroke-width="1.2" d="M68 21a5 5 0 0 1 9-2m0-2v2.5h-2.5M78 22a5 5 0 0 1-9 2m0 2v-2.5h2.5"/>
+<path fill="white" stroke="none" d="M117 25c-5 0-5-9 8-9s13 9 8 9h-3q-2 0-2-2v-2q-3-1-6 0v2q0 2-2 2z"/>
+</g></svg>
+</div></div></article>
 <article class="merch motion"><h3><img src="assets/2676.jpg" alt="" loading="lazy"><span><small>Салуки</small>Ограниченный мерч</span></h3>
 <div class="shirts"><img loading="lazy" src="assets/2708.png" alt="Чёрная футболка"><img loading="lazy" src="assets/2709.png" alt="Брюки"><img loading="lazy" src="assets/2710.png" alt="Белая футболка"><img loading="lazy" src="assets/2711.png" alt="Серая футболка"><img loading="lazy" src="assets/2712.png" alt="Шорты"></div></article>
 <article class="backstage motion" id="exclusive"><h3><img src="assets/2674.jpg" alt="" loading="lazy"><span><small>Слава Мерлоу</small>Эксклюзивные<br class="mobile-break"> материалы</span></h3>

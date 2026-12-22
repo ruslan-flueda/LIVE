@@ -112,8 +112,10 @@ h3 img{width:10.9vw;aspect-ratio:1;object-fit:cover;flex:none;border-radius:50%}
   #closer article:not(:has(:focus-visible))>div{opacity:var(--media,1);translate:0 calc((1 - var(--media,1)) * 4vw)}
 }
 .meet{margin:15.5vw 0 0 7.8vw;height:58vw}
-.call{position:absolute;top:8.47vw;left:3.33vw;width:57.6vw;transform:translateY(calc(var(--offset,0) * 4vw))}
-.call img{display:block;width:100%;height:auto;aspect-ratio:829.518/441.585}
+.call{position:absolute;top:8.47vw;left:3.33vw;width:57.6vw;aspect-ratio:829.518/441.585;transform:translateY(calc(var(--offset,0) * 4vw))}
+.call-frame{position:absolute;inset:1.6% 3.4%;transform:rotate(-1deg) skewX(7deg);background:#333234;border-radius:3.5% / 6.4%}
+.call-frame video{inset:1.8% 1%;width:98%;height:96.4%;z-index:0;clip-path:url(#call-windows);pointer-events:none}
+.call-icons{position:absolute;width:25%;left:37.5%;bottom:5.5%;pointer-events:none}
 .merch{height:53.4vw}
 .merch h3{flex-direction:row-reverse;justify-content:flex-start;text-align:right;margin-right:16.5%;transform:rotate(-3deg) translateY(-1vw)}
 .merch span{transform:skewX(10deg)}

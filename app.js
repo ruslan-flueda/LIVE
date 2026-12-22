@@ -259,7 +259,21 @@ strip.addEventListener('wheel',e=>{
   }
 },{passive:false});
 new IntersectionObserver(([entry])=>{onScreen=entry.intersectionRatio>=.15;syncClips()},{threshold:.15}).observe(carousel);
+const meeting=$('.call video');
+let meetingVisible=false;
+function syncMeeting(){
+  if(!meetingVisible||document.hidden||dialog.open||isFrozen()||reduced.matches){
+    if(!meeting.paused)meeting.pause();
+    return;
+  }
+  if(meeting.paused)meeting.play().catch(()=>{ /* Остаётся статичная обложка. */ });
+}
+new IntersectionObserver(([entry])=>{
+  meetingVisible=entry.intersectionRatio>=.15;
+  syncMeeting();
+},{threshold:.15}).observe(meeting);
 function mediaState(){
+  syncMeeting();
   ringState();
   if(isFrozen())cancelAnimationFrame(animationId);
   else if(!drag&&position!==selected)moveSlide(selected);
