@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Лайв — онлайн-концерты</title>
 <meta name="theme-color" content="#0a0a0b">
-<link rel="stylesheet" href="style.css?v=1.0.8">
-<script src="app.js?v=1.0.6" defer></script>
+<link rel="stylesheet" href="style.css?v=1.0.9">
+<script src="app.js?v=1.0.9" defer></script>
 <script src="review.js" defer></script>
 </head>
 <body id="top">
@@ -21,21 +21,21 @@
 <video id="concert" playsinline muted loop autoplay preload="auto" src="assets/hero.mp4"></video>
 <div class="feed"><div class="hero-fx" aria-hidden="true"></div><div id="comments" aria-hidden="true"></div></div>
 <div class="headline"><h1>Концерты из любой<br class="mobile-break"> точки<br class="desktop-break"> мира на твоём<br class="mobile-break"> устройстве</h1>
-<a class="pill" href="#events">Выбрать концерт</a></div>
+<a class="pill" href="soon.html">Выбрать концерт</a></div>
 <span class="live"><i></i>Live</span>
 
 <button id="sound" aria-pressed="false" aria-label="Включить звук"><img src="assets/2380.svg" alt=""></button>
 </div>
 </section>
 <section id="events" class="wide">
-<h2 class="live-title"><span>Скоро в</span> <span class="badge"><i></i>лайве</span></h2>
+<h2 class="live-title"><span>Скоро в</span> <img class="badge" src="assets/live-badge.png" alt="лайве" width="208" height="72"></h2>
 <p>Предстоящие концерты на платформе</p>
-<button class="more" data-catalog="events">Смотреть все <span>›</span></button>
+<a class="more" href="soon.html">Смотреть все <span>›</span></a>
 <div class="cards" id="posters"></div>
 </section>
 <section class="together motion">
-<img src="assets/2480.jpg" alt="" loading="lazy"><img src="assets/2472.jpg" alt="" loading="lazy"><img src="assets/2478.jpg" alt="" loading="lazy"><img src="assets/2470.jpg" alt="" loading="lazy"><img src="assets/2482.jpg" alt="" loading="lazy"><img src="assets/2484.jpg" alt="" loading="lazy">
-<div><h2><span class="desktop-text">Будь в лайве, где бы<br> и с кем бы ты ни был</span><span class="mobile-text">Будьте в лайве, где бы<br>и с кем бы вы ни были</span></h2><a class="pill" href="#features"><span class="desktop-text">Как это работает</span><span class="mobile-text">Перейти</span></a></div>
+<img src="assets/room1.jpg" alt="" loading="lazy"><img src="assets/room2.jpg" alt="" loading="lazy"><img src="assets/room3.jpg" alt="" loading="lazy"><img src="assets/room4.jpg" alt="" loading="lazy"><img src="assets/room5.jpg" alt="" loading="lazy"><img src="assets/room6.jpg" alt="" loading="lazy">
+<div><h2><span class="desktop-text">Будь в лайве, где бы<br> и с кем бы ты ни был</span><span class="mobile-text">Будьте в лайве, где бы<br>и с кем бы вы ни были</span></h2><a class="pill" href="soon.html"><span class="desktop-text">Как это работает</span><span class="mobile-text">Перейти</span></a></div>
 </section>
 <section id="features" class="wide">
 <h2>Всё, чтобы<br class="mobile-break"> наслаждаться<br class="mobile-break"> концертом</h2>
@@ -62,10 +62,10 @@
 </div></section>
 <section id="artists" class="wide">
 <h2>Открой новые имена</h2><p>Артисты, о которых ты не слышал, но можешь полюбить</p>
-<div class="cards" id="portraits"></div><button class="pill" data-catalog="artists">Все артисты</button>
+<div class="cards" id="portraits"></div><a class="pill" href="soon.html">Все артисты</a>
 </section>
 <section id="archive">
-<h2>Большой архив выступлений</h2><button class="pill" data-catalog="archive">Смотреть</button>
+<h2>Большой архив выступлений</h2><a class="pill" href="soon.html">Смотреть</a>
 <svg class="arc-mask" aria-hidden="true" width="0" height="0"><defs>
 <clipPath id="arc" clipPathUnits="objectBoundingBox"><path d="M0 0 Q.5 .205 1 0 V1 Q.5 .795 0 1 Z"/></clipPath>
 </defs></svg>
@@ -86,11 +86,11 @@
 <div class="stack">
 <div class="paper"><img src="assets/2720.svg" alt=""><img src="assets/2745.svg" alt=""></div><div class="paper"><img src="assets/2750.svg" alt=""><img src="assets/2775.svg" alt=""></div>
 <div class="ticket"><img src="assets/2780.svg" alt=""><img src="assets/2820.svg" alt=""><img src="assets/2821.svg" alt="Лайв">
-<div><h2>Концерты от 0 ₽</h2><button class="pill" id="price">Подробнее</button></div></div>
+<div><h2>Концерты от 0 ₽</h2><a class="pill" id="price" href="soon.html">Подробнее</a></div></div>
 </div>
 </section>
 <section id="faq" aria-label="Частые вопросы"></section>
-<section class="end"><div><h2 class="live-title"><span>Увидимся в</span> <span class="badge"><i></i>лайве</span></h2><a class="pill" href="#events">Выбрать концерт</a></div></section>
+<section class="end"><div><h2 class="live-title"><span>Увидимся в</span> <img class="badge" src="assets/live-badge.png" alt="лайве" width="208" height="72"></h2><a class="pill" href="soon.html">Выбрать концерт</a></div></section>
 </main>
 <footer><a href="mailto:Live@performace.com">Live@performace.com</a>
 <div><a href="#events">События</a><a href="#artists">Артисты</a><a href="#tickets">Условия</a><a href="#faq">FAQ</a><a href="mailto:Live@performace.com">Поддержка</a></div>

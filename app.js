@@ -5,7 +5,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const phone=matchMedia("(max-width:760px)");
 const jpg = id => 'assets/' + id + '.jpg';
 const events = [
-  ['Noize MC',2450,'24 февраля'],['Хаски',2457,'14 марта'],['Ваня Дмитриенко',2464,'12 марта']
+  ['Noize MC',2450,'24 февраля'],['Хаски',2457,'14 марта'],['Akon','akon','8 марта']
 ];
 const artists = [
   ['Масло чёрного тмина',2834],['Манижа',2838],['Shortparis',2842],
@@ -25,15 +25,12 @@ const questions = [
   ['Можно ли вернуть билет, если планы изменились?','Условия возврата зависят от организатора. Проверь их перед покупкой билета.']
 ];
 const dialog = $('dialog'), content = $('.content');
-function show(title,description='',image=null,action=''){
+function show(title,description=''){
   content.innerHTML='<h2>'+title+'</h2>';
-  if(image) content.insertAdjacentHTML('beforeend','<img alt="'+title+'" src="'+jpg(image)+'">');
   if(description) content.insertAdjacentHTML('beforeend','<p>'+description+'</p>');
-  if(action) content.insertAdjacentHTML('beforeend',action);
   if(!dialog.open) dialog.showModal();
   dialog.scrollTop=0;
 }
-const goEvents = '<a class="pill" href="#events">К афише</a>';
 $('.close').onclick=()=>dialog.close();
 dialog.onclick=e=>{if(e.target.closest('a'))dialog.close()};
 dialog.addEventListener('click',e=>{
@@ -41,34 +38,14 @@ dialog.addEventListener('click',e=>{
   const r=dialog.getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
 });
-function detail([name,id,date]){
-  if(date)show(name,date+' · Онлайн-концерт. Продажа билетов пока не открыта.',id,'<a class="pill" href="#tickets">О билетах</a>');
-  else show(name,'',id,goEvents);
+function card([name,id,date]){
+  const item=document.createElement('article');
+  item.className='card';
+  item.innerHTML='<div><img src="'+jpg(id)+'" alt="" loading="lazy"></div>'+name+(date?'<small>'+date+'</small>':'');
+  return item;
 }
-function card(item,poster=false){
-  const [name,id,date]=item;
-  const b=document.createElement('button');
-  b.className='card';
-  const img='<img src="'+jpg(id)+'" alt="" loading="lazy">';
-  const cover=img;
-  b.innerHTML='<div>'+cover+'</div>'+name+(date?'<small>'+date+'</small>':'');
-  b.onclick=()=>detail(item);
-  return b;
-}
-events.forEach(item=>$('#posters').append(card(item,true)));
+events.forEach(item=>$('#posters').append(card(item)));
 artists.forEach(item=>$('#portraits').append(card(item)));
-all('[data-catalog]').forEach(button=>button.onclick=()=>{
-  const [label,items]={
-    events:['Афиша',[events[0],events[2],events[1]]],
-    artists:['Артисты',[...artists,...events.map(([n,i])=>[n,i])]],
-    archive:['Архив выступлений',archive]
-  }[button.dataset.catalog];
-  show(label);
-  const list=document.createElement('div');
-  list.className='list';
-  items.forEach(item=>list.append(card(item)));
-  content.append(list);
-});
 // Непрерывная внутренняя поверхность цилиндра. Маска задаёт дуги из макета.
 const wall=$('.wall');
 const isFrozen=()=>document.documentElement.classList.contains('live-frozen');
@@ -230,7 +207,6 @@ addEventListener('resize',drawSlides);
 phone.addEventListener('change',()=>{drawSlides();renderRing();requestRefresh()});
 drawSlides();
 
-$('#price').onclick=()=>show('Концерты от 0 ₽','В афише будут бесплатные и платные эфиры. Цена билета и доступ к записи зависят от конкретного концерта.',null,goEvents);
 $('#privacy').onclick=()=>show('Конфиденциальность','Этот прототип работает локально. Сообщения из демочата остаются на устройстве до перезагрузки страницы. Регистрация и платежи не подключены.');
 const menu=$('#menu'),nav=$('#nav');
 function toggleMenu(open){
