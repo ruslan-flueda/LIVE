@@ -829,33 +829,49 @@ function stageCollage(rect){
 }
 collage.classList.add('pinned');
 const motion=all('.motion');
-const storyMedia=new Map(all('#closer article').map(section=>[section,section.querySelector(':scope > div')]));
+const stories=new Map(all('#closer article').map(section=>[section,{
+  media:section.querySelector(':scope > div'),progress:0
+}]));
 function stage(distance,start,end){
   const t=Math.max(0,Math.min(1,(distance-start)/(end-start)));
   return (t*t*(3-2*t)).toFixed(3);
 }
-let scheduled=false;
-function refresh(){
+// При прокрутке на экран за секунду растягиваем обе фазы втрое.
+const revealMs=3000;
+let scheduled=false,lastRevealFrame=null;
+function refresh(now=performance.now()){
   scheduled=false;
-  if(document.documentElement.classList.contains("live-frozen"))return;
+  if(isFrozen()){lastRevealFrame=null;return}
+  const elapsed=lastRevealFrame===null?0:Math.min(64,now-lastRevealFrame);
+  let moving=false;
   motion.forEach(section=>{
+    const story=stories.get(section);
     if(reduced.matches){
+      if(story)story.progress=0;
       for(const key of ['--offset','--fold','--artist','--media'])section.style.removeProperty(key);
       return;
     }
     const rect=section.getBoundingClientRect();
     if(section===collage){stageCollage(rect);return}
-    const media=storyMedia.get(section);
-    if(media){
-      // Отсчёт от самого контента, без смещения от анимации и параллакса.
-      const distance=(innerHeight-rect.top-media.offsetTop)/Math.min(innerHeight,rect.height*1.35);
-      section.style.setProperty('--media',stage(distance,0,.24));
-      section.style.setProperty('--artist',stage(distance,.31,.51));
+    if(story){
+      const distance=(innerHeight-rect.top-story.media.offsetTop)/Math.min(innerHeight,rect.height*1.35);
+      const target=Math.min(.51,Math.max(0,distance));
+      // Одна шкала для контента и подписи. При быстром пролистывании
+      // завершаем появление до ухода заголовка за верхнюю границу.
+      const catchUp=Math.max(0,Math.min(1,1-rect.top/(innerHeight*.28)));
+      const step=elapsed/revealMs;
+      const next=Math.max(story.progress-step,Math.min(target,story.progress+step));
+      story.progress=rect.top>=innerHeight?0:Math.max(next,target*catchUp);
+      if(story.progress!==target)moving=true;
+      section.style.setProperty('--media',stage(story.progress,0,.24));
+      section.style.setProperty('--artist',stage(story.progress,.31,.51));
     }
     const offset=Math.min(1,Math.max(-1,(rect.top+rect.height*.5-innerHeight*.5)/innerHeight));
     section.style.setProperty('--offset',offset.toFixed(3));
     section.style.setProperty('--fold',Math.min(1,Math.max(0,offset*1.65)).toFixed(3));
   });
+  lastRevealFrame=moving?now:null;
+  if(moving)requestRefresh();
 }
 function requestRefresh(){if(!scheduled){scheduled=true;requestAnimationFrame(refresh)}}
 addEventListener('scroll',requestRefresh,{passive:true});
