@@ -70,13 +70,14 @@ i{display:inline-block;width:.44em;height:.44em;border-radius:50%;background:#ff
 .together{position:relative;height:84vw;overflow:clip}
 .together div{position:absolute;top:28.6vw;width:100%;z-index:2}
 .together a,.end a,#archive>.pill,.ticket .pill{margin-top:1.67vw}
-.together img{position:absolute;border-radius:1.7vw;width:15.07%;transform:translateY(calc(var(--offset,0) * var(--depth,6vw)))}
-.together img:nth-child(1){top:9.306vw;left:6.042%;width:21.111%;}
-.together img:nth-child(2){top:25.764vw;left:0;width:22.3%;border-radius:0 1.7vw 1.7vw 0;--depth:-4vw}
-.together img:nth-child(3){top:48.333vw;left:26.319%;width:19.444%;--depth:9vw}
-.together img:nth-child(4){top:58.75vw;left:40.0%;width:36.736%;--depth:3vw}
-.together img:nth-child(5){top:17.778vw;left:86.528%;width:13.472%;border-radius:1.7vw 0 0 1.7vw;--depth:-6vw}
-.together img:nth-child(6){top:25.764vw;left:73.958%;width:20.556%;border-radius:2.1vw;}
+.together picture>img{width:100%;height:auto;transform:scale(1.03)}
+.together picture{display:block;overflow:hidden;position:absolute;border-radius:1.7vw;width:15.07%;transform:translateY(calc(var(--offset,0) * var(--depth,6vw)))}
+.together picture:nth-child(1){top:9.306vw;left:6.042%;width:21.111%;}
+.together picture:nth-child(2){top:25.764vw;left:0;width:22.3%;border-radius:0 1.7vw 1.7vw 0;--depth:-4vw}
+.together picture:nth-child(3){top:48.333vw;left:26.319%;width:19.444%;--depth:9vw}
+.together picture:nth-child(4){top:58.75vw;left:40.0%;width:36.736%;--depth:3vw}
+.together picture:nth-child(5){top:17.778vw;left:86.528%;width:13.472%;border-radius:1.7vw 0 0 1.7vw;--depth:-6vw}
+.together picture:nth-child(6){top:25.764vw;left:73.958%;width:20.556%;border-radius:2.1vw;}
 .grid{display:grid;gap:var(--gap);grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,26.67vw);margin-top:3.89vw}
 .tile{border-radius:1.39vw;position:relative;overflow:hidden;background:#242424;isolation:isolate}
 .cams button{background:white;color:black;border-radius:1.11vw;width:max(3.9vw,38px);height:max(3.9vw,38px);display:grid;place-items:center}
@@ -287,13 +288,14 @@ dialog[open]{animation:open .3s}
   .together div{top:35.6%;padding-inline:var(--gutter)}
   .together h2{line-height:.89;font-size:min(var(--title),6.74vw)}
   .together .pill{margin-top:24px;min-height:48px}
-  .together img{right:auto;left:auto;aspect-ratio:auto;border-radius:clamp(13px,3.8vw,22px);transform:translateY(calc(var(--offset,0) * var(--depth,0px))) rotate(var(--angle));object-fit:cover}
-  .together img:nth-child(1){top:2.26%;width:39.7%;left:5.1%;--angle:-21.72deg;--depth:2vw;z-index:1}
-  .together img:nth-child(2){top:10.4%;width:38.52%;height:16.1%;left:-2%;border-radius:0 min(4vw,20px) min(4vw,20px) 0;transform-origin:0 50%;border-top-left-radius:0;border-bottom-left-radius:0;--angle:12.14deg;--depth:-3vw}
-  .together img:nth-child(3){top:53.55%;width:35.82%;left:26.3%;--angle:14.96deg;--depth:2vw;z-index:1}
-  .together img:nth-child(4){top:61.3%;width:71.67%;left:45.3%;--angle:-8.21deg;--depth:-2vw}
-  .together img:nth-child(5){display:none}
-  .together img:nth-child(6){top:6.6%;width:44%;right:-25.5%;left:auto;border-radius:min(5vw,26px);--angle:-13.75deg;--depth:3vw}
+  .together picture{right:auto;left:auto;aspect-ratio:auto;border-radius:clamp(13px,3.8vw,22px);transform:translateY(calc(var(--offset,0) * var(--depth,0px))) rotate(var(--angle))}
+  .together picture:nth-child(2)>img{height:100%;object-fit:cover}
+  .together picture:nth-child(1){top:2.26%;width:39.7%;left:5.1%;--angle:-21.72deg;--depth:2vw;z-index:1}
+  .together picture:nth-child(2){top:10.4%;width:38.52%;height:16.1%;left:-2%;border-radius:0 min(4vw,20px) min(4vw,20px) 0;transform-origin:0 50%;border-top-left-radius:0;border-bottom-left-radius:0;--angle:12.14deg;--depth:-3vw}
+  .together picture:nth-child(3){top:53.55%;width:35.82%;left:26.3%;--angle:14.96deg;--depth:2vw;z-index:1}
+  .together picture:nth-child(4){top:61.3%;width:71.67%;left:45.3%;--angle:-8.21deg;--depth:-2vw}
+  .together picture:nth-child(5){display:none}
+  .together picture:nth-child(6){top:6.6%;width:44%;right:-25.5%;left:auto;border-radius:min(5vw,26px);--angle:-13.75deg;--depth:3vw}
   #features>h2{max-width:10em;margin:auto;line-height:.86}
   .grid{margin-top:clamp(54px,20vw,98px);grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:clamp(20px,6.2vw,30px)}
   .grid .tile{--clip-radius:clamp(17px,5vw,24px);grid-column:1;grid-row:auto;min-width:0;border-radius:clamp(17px,5vw,24px);width:100%;container-type:inline-size}
