@@ -320,7 +320,7 @@ function installSequence(){
   let active=null,visible=false,running=false,remaining=0,started=0,timer=0,frame=0;
   let preferred=cards.find(el=>'#'+el.id===location.hash);
   const editor=$('#chat input');
-  const duration={quality:1600,clips:6500,reactions:3250,chat:6150,cameras:16500};
+  const duration={quality:1600,clips:6500,reactions:1625,chat:6150,cameras:16500};
   let hovered=null;
   function advance(){
     if(!running||phone.matches||hovered===active)return;
@@ -386,38 +386,40 @@ function installSequence(){
     update();
   }
   function queue(){if(!frame)frame=requestAnimationFrame(measure)}
-  for(const card of cards){
-    const movie=card.querySelector('video');
-    function selectByMouse(e){
-      if(e.pointerType==='touch'||isFrozen()||marking()||dialog.open)return;
-      if(hovered===card&&active===card)return;
-      hovered=card;
-      if(active!==card)choose(card);
+  // Resolve the whole tile, including nested video, SVG and controls.
+  function trackMouse(e){
+    if(e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents)return;
+    if(isFrozen()||marking()||dialog.open)return;
+    const card=e.type==='blur'||e.type==='pointercancel'||e.type==='mouseleave'
+      ? null : cards.find(tile=>{
+          const r=tile.getBoundingClientRect();
+          return e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom;
+        });
+    if((card||null)===hovered&&(!card||card===active))return;
+    const previous=hovered;
+    hovered=card||null;
+    const oldMovie=previous?.querySelector('video');
+    if(oldMovie)oldMovie.loop=phone.matches||previous.id==='reactions';
+    if(card){
+      choose(card);
       clearTimeout(timer);
+      const movie=card.querySelector('video');
       if(movie)movie.loop=true;
       queue();
-    }
-    card.addEventListener('pointerenter',selectByMouse);
-    card.addEventListener('pointermove',selectByMouse);
-    // Embedded previews may forward mouse events without pointerenter.
-    function mouseFallback(e){
-      if(!e.sourceCapabilities?.firesTouchEvents)selectByMouse(e);
-    }
-    card.addEventListener('mouseenter',mouseFallback);
-    card.addEventListener('mousemove',mouseFallback);
-    function release(){
-      if(hovered!==card)return;
-      hovered=null;
-      if(movie)movie.loop=phone.matches||card.id==='reactions';
+    }else if(previous){
       if(phone.matches)queue();
-      if(active===card){
-        remaining=duration[card.id];
+      if(active===previous){
+        remaining=duration[previous.id];
         arm();
       }
     }
-    card.addEventListener('mouseleave',release);
-    card.addEventListener('pointerleave',release);
-    card.addEventListener('pointercancel',release);
+  }
+  for(const type of ['pointerover','pointermove','mousemove','pointercancel'])
+    document.addEventListener(type,trackMouse,{capture:true,passive:true});
+  document.addEventListener('mouseleave',trackMouse);
+  window.addEventListener('blur',trackMouse);
+  for(const card of cards){
+    const movie=card.querySelector('video');
     if(movie)movie.addEventListener('ended',()=>{if(card===active&&movie.ended)advance()});
   }
   function interact(e){
