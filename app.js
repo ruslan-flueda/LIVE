@@ -767,15 +767,21 @@ installSequence();
 const collage=$('.together');
 const collageStage=$('.collage-stage');
 const photos=all('.together picture');
-const entranceOrder=[0,2,4,5,1,3];
-let lastProgress=-1;
+// Верхняя пара, затем боковые и нижние фото. На телефоне справа один кадр.
+const desktopPhotos=[0,4,1,5,2,3].map(i=>photos[i]);
+const mobilePhotos=[0,5,1,2,3].map(i=>photos[i]);
+let lastProgress=-1,lastSequence;
 function stageCollage(rect){
+  const sequence=phone.matches?mobilePhotos:desktopPhotos;
   const hold=Math.max(1,rect.height-collageStage.offsetHeight);
   const progress=Math.min(1,Math.max(0,-rect.top/hold));
-  if(progress===lastProgress)return;
+  if(progress===lastProgress&&sequence===lastSequence)return;
   lastProgress=progress;
-  photos.forEach((photo,i)=>{
-    const t=Math.max(0,Math.min(1,(progress-entranceOrder[i]*.062)/.42));
+  lastSequence=sequence;
+  // Один участок прокрутки на фото, последние 6% — собранный коллаж.
+  const step=progress*sequence.length/.94;
+  sequence.forEach((photo,i)=>{
+    const t=Math.max(0,Math.min(1,step-i));
     photo.style.setProperty('--away',((1-t)**3 * (1+1.5*t)).toFixed(5));
   });
 }

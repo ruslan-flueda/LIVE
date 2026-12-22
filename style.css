@@ -453,7 +453,7 @@ dialog[open]{animation:open .3s}
 /* Center the copy while the first part of the scroll brings the photos in. */
 @media (prefers-reduced-motion:no-preference){
   .together.pinned{
-    --hold:80svh;
+    --hold:216svh; /* 6 × 36svh */
     --scene:max(100svh,calc(50svh + 50vw));
     height:calc(var(--scene) + var(--hold));
     aspect-ratio:auto;
@@ -474,7 +474,7 @@ dialog[open]{animation:open .3s}
   .together.pinned picture:nth-child(6){top:calc(50svh - 9vw);--dx:55vw;--turn:-6deg}
 }
 @media (max-width:760px) and (prefers-reduced-motion:no-preference){
-  .together.pinned{--scene:max(100svh,calc(50svh + min(96vw,500px)))}
+  .together.pinned{--hold:180svh;--scene:max(100svh,calc(50svh + min(96vw,500px)))}
   .together.pinned picture:nth-child(1){top:max(0px,calc(50svh - min(92vw,480px)))}
   .together.pinned picture:nth-child(2){top:calc(50svh - min(74vw,385px));height:min(42vw,218px);--dx:-85vw}
   .together.pinned picture:nth-child(3){top:calc(50svh + min(28vw,146px));--dx:-90vw}
