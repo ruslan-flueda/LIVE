@@ -315,17 +315,18 @@ setInterval(()=>{if(!phone.matches&&!player.classList.contains('paused'))addComm
 const featureGrid=$('#features .grid');
 const featureOrder=['quality','clips','reactions','chat','cameras'].map(id=>document.getElementById(id));
 const featureActive=tile=>tile.classList.contains('current');
+const cameraMs=9000;
 function installSequence(){
   const cards=featureOrder;
   let active=null,visible=false,running=false,remaining=0,started=0,timer=0,frame=0;
   let preferred=cards.find(el=>'#'+el.id===location.hash);
   const editor=$('#chat input');
-  const duration={quality:1600,clips:6500,reactions:1625,chat:6150,cameras:16500};
+  const duration={quality:1600,clips:6500,reactions:2500,chat:3000,cameras:cameraMs};
   let hovered=null;
   function advance(){
     if(!running||phone.matches||hovered===active)return;
     const player=active.querySelector('video');
-    if(player&&!player.paused&&!player.ended&&active.id!=='reactions'&&player.currentTime>0&&player.duration-player.currentTime>.2){
+    if(player&&!player.paused&&!player.ended&&active.id==='clips'&&player.currentTime>0&&player.duration-player.currentTime>.2){
       remaining=1500;arm();return;
     }
     choose(cards[(cards.indexOf(active)+1)%cards.length]);
@@ -526,6 +527,13 @@ function cameraPose(time,duration){
     clip.play().catch(err=>{if(err.name==='NotAllowedError')box.classList.add('manual')});
   }
   clip.muted=true;
+  // Scale media time so the filmed cuts and the animated controls stay in sync.
+  function setCameraSpeed(){
+    if(Number.isFinite(clip.duration)&&clip.duration>0)
+      clip.defaultPlaybackRate=clip.playbackRate=clip.duration*1000/cameraMs;
+  }
+  clip.addEventListener('loadedmetadata',setCameraSpeed);
+  setCameraSpeed();
   clip.addEventListener('playing',schedule);
   clip.addEventListener('seeked',()=>paint(clip.currentTime));
   buttons.forEach((b,i)=>b.onclick=()=>{
@@ -548,7 +556,7 @@ function cameraPose(time,duration){
   const input=chat.querySelector('input'),send=chat.querySelector('button'),demo=$('.typing-demo');
   const audience=['ещё одну 🙏','вот это бас','весь зал поёт','как же красиво','мурашки','что за трек?','это мой любимый','свет 🔥','хочу на бис','слышу весь зал'];
   const drafts=['Пушечное выступление','Слушаю на повторе','Вот это финал 🔥','Жду ещё одну!'];
-  let timer=0,room=0,draft=0,step=0,typed=0;
+  let timer=0,room=0,draft=0,typed=0;
 
   function append(text){
     const p=document.createElement('p');
@@ -564,17 +572,14 @@ function cameraPose(time,duration){
   function next(){
     timer=0;
     if(!canRun())return;
-    if(step===0||step===2){
-      append(audience[room++%audience.length]);
-      step++;timer=setTimeout(next,step===1?850:680);
-    }else if(step===1){
-      const letters=Array.from(drafts[draft%drafts.length]);
+    const letters=Array.from(drafts[draft%drafts.length]);
+    if(typed<letters.length){
       demo.textContent=letters.slice(0,++typed).join('');
-      if(typed===letters.length)step++;
-      timer=setTimeout(next,step===2?160:60+Math.random()*65);
+      if(typed===5)append(audience[room++%audience.length]);
+      timer=setTimeout(next,typed===letters.length?180:60+Math.random()*25);
     }else{
       append(demo.textContent);
-      demo.textContent='';typed=step=0;draft++;
+      demo.textContent='';typed=0;draft++;
       timer=setTimeout(next,1850);
     }
   }
@@ -584,9 +589,9 @@ function cameraPose(time,duration){
     send.disabled=!input.value.trim();
     clearTimeout(timer);
     if(!featureActive(chat)||reduced.matches||input.value||chat.contains(document.activeElement)){
-      demo.textContent='';typed=step=0;
+      demo.textContent='';typed=0;
     }
-    if(canRun())timer=setTimeout(next,typed?120:850);
+    if(canRun())next();
   }
   featureGrid.addEventListener('playback',update);
   chat.addEventListener('focusin',update);
