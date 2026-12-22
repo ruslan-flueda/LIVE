@@ -11,10 +11,24 @@ const artists = [
   ['Масло чёрного тмина',2834],['Манижа',2838],['Shortparis',2842],
   ['Sutra',2846],['Лил Кавказ',2850],['Саша де Буряк',2854]
 ];
+// Один массив на колонку, сверху вниз. Имена файлов в archive — ID видео на YouTube.
 const archive = [
-  ['Rammstein',2652],['Twenty One Pilots',2653],['Монеточка',2664],['Gorillaz',2655],
-  ['Хаски',2656],['Скриптонит',2657],['OG Buda',2658],['Концертный зал',2660],
-  ['Кино',2662],['Макс Корж',2663],['Noize MC',2654],['Ваня Дмитриенко',2665]
+  [['Rammstein',2652],['Молчат Дома','archive/DHbn44-Bg4o'],['Kendrick Lamar','archive/KDorKy-13ak']],
+  [['Sabinē','archive/9D-NU-VUT1A'],['Сироткин',2657],['Coldplay','archive/GK6Hwl3WShg']],
+  [['Баста','archive/AmGL-MMCx_8'],['Bring Me The Horizon','archive/OGc9W-_C9u0'],['Монеточка',2664]],
+  [['Dua Lipa','archive/3DcoC8p9az8'],['Дайте танк (!)','archive/Y2v5eyJfKbw'],['Gorillaz',2655]],
+  [['кис-кис','archive/CTNMl_YLWFk'],['Масло чёрного тмина','archive/rkxFl02cPBg'],['Fred again..','archive/4iQmPv_dTI0']],
+  [['Billie Eilish','archive/iLXkFZJ3C8w'],['Хаски',2656],['Travis Scott','archive/FDD1krr9bZ8']],
+  [['Miyagi и Эндшпиль','archive/e4NtYlwaz48'],['Radiohead','archive/sWqDIZxO-nU'],['Макс Корж',2663]],
+  [['Linkin Park','archive/9PSo4PjbDbs'],['Shortparis','archive/_jHygyX8eZQ'],['Florence + the Machine','archive/mMTuXnLiZ2k']],
+  [['Ваня Дмитриенко',2665],['Arctic Monkeys','archive/8O_A59PIMt8'],['ЛСП','archive/YsHDkpqRZUc']],
+  [['Woodkid','archive/EPKkjUpwwGY'],['OG Buda',2658],['Cream Soda','archive/eW6e36UChMk']],
+  [['Jungle','archive/lS0WBxL6tUk'],['Земфира','archive/4xLOJ4N2GOM'],['Noize MC',2654]],
+  [['Twenty One Pilots',2653],['ATL','archive/VWVfZF0C5ck'],['Beyoncé и Jay-Z','archive/xDIVUq1vmRs']],
+  [['Кино',2662],['Mac DeMarco','archive/sAZJbZc8Xaw'],['Oxxxymiron','archive/pPe_jQtqCs0']],
+  [['Пошлая Молли','archive/iapTZdtgEb4'],['Концертный зал',2660],['Paramore','archive/GcTh0qZ0jWs']],
+  [['The Prodigy','archive/9-oqqgwYoSM'],['Lana Del Rey','archive/rLCPmF-uxb4'],['Metallica','archive/rt0DC7PFmMs']],
+  [['Tame Impala','archive/CnAslAITSD8'],['The Cure','archive/5YJ2H-5a09E'],['Буерак','archive/fSZbcl8CS9U']]
 ];
 const questions = [
   ['Сколько стоит билет на онлайн-концерт?','Есть бесплатные эфиры. Стоимость платных концертов зависит от программы и артиста.'],
@@ -49,14 +63,15 @@ artists.forEach(item=>$('#portraits').append(card(item)));
 // Непрерывная внутренняя поверхность цилиндра. Маска задаёт дуги из макета.
 const wall=$('.wall');
 const isFrozen=()=>document.documentElement.classList.contains('live-frozen');
-const columnCount=16;
-const columns=Array.from({length:columnCount},(_,index)=>{
+const columnCount=archive.length;
+const columns=archive.map(previews=>{
   const column=document.createElement('div');
   column.className='reel';
-  for(let row=0;row<3;row++){
+  for(const [artist,id] of previews){
     const image=new Image();
-    image.alt='';image.decoding='async';image.draggable=false;
-    image.src=jpg(archive[row*4+index%4][1]);
+    image.alt=artist;image.decoding='async';image.draggable=false;
+    image.fetchPriority='low';
+    image.src=jpg(id);
     column.append(image);
   }
   wall.append(column);
