@@ -108,10 +108,17 @@ h3 span{transform:skewX(7deg)}
 h3 small{display:block;font-size:.43em;margin-bottom:.3em}
 h3 img{width:10.9vw;aspect-ratio:1;object-fit:cover;flex:none;border-radius:50%}
 @media (prefers-reduced-motion:no-preference){
+  /* Дополнительный ход прокрутки удерживает карточку, пока появляется подпись. */
+  .story-track::after{content:"";display:block;height:90svh}
+  #closer .story-track>article{position:sticky;top:max(5svh,calc(50svh - var(--half-scene)))}
+  .meet{--half-scene:19.6vw}
+  .merch{--half-scene:21vw}
+  .backstage{--half-scene:26.6vw}
   #closer article:not(:has(:focus-visible))>h3{opacity:var(--artist,1);translate:0 calc((1 - var(--artist,1)) * 2vw)}
   #closer article:not(:has(:focus-visible))>div{opacity:var(--media,1);translate:0 calc((1 - var(--media,1)) * 4vw)}
 }
-.meet{margin:15.5vw 0 0 7.8vw;height:58vw}
+.story-track:first-of-type{margin-top:15.5vw}
+.meet{margin-left:7.8vw;height:58vw}
 .call{position:absolute;top:8.47vw;left:3.33vw;width:57.6vw;aspect-ratio:829.518/441.585;transform:translateY(calc(var(--offset,0) * 4vw))}
 .call-frame{position:absolute;inset:1.6% 3.4%;transform:rotate(-1deg) skewX(7deg);background:#333234;border-radius:3.5% / 6.4%}
 .call-frame video{inset:1.8% 1%;width:98%;height:96.4%;z-index:0;clip-path:url(#call-windows);pointer-events:none}
@@ -332,7 +339,10 @@ dialog[open]{animation:open .3s}
   h3{font-size:clamp(18px,5.3vw,27px);gap:.5em;line-height:1.01}
   h3 small{font-size:.64em}
   h3 img{width:min(16vw,86px)}
-  .meet{margin:clamp(70px,20vw,106px) auto 0;width:var(--rail);height:calc(var(--rail) * .94)}
+  .story-track:first-of-type{margin-top:clamp(70px,20vw,106px)}
+  .meet{--half-scene:calc(var(--rail) * .36);margin:0 auto;width:var(--rail);height:calc(var(--rail) * .94)}
+  .merch{--half-scene:min(46vw,240px)}
+  .backstage{--half-scene:40vw}
   .call{width:100%;top:calc(var(--rail) * .18);left:0;transform:translateY(calc(var(--offset,0) * 2vw))}
   .merch{width:min(100%,520px);margin:auto;aspect-ratio:402/373;height:auto}
   .merch h3{margin-right:var(--gutter)}
