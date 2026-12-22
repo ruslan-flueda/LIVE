@@ -444,7 +444,7 @@ dialog[open]{animation:open .3s}
 /* Center the copy while the first part of the scroll brings the photos in. */
 @media (prefers-reduced-motion:no-preference){
   .together.pinned{
-    --hold:56svh;
+    --hold:80svh;
     --scene:max(100svh,calc(50svh + 50vw));
     height:calc(var(--scene) + var(--hold));
     aspect-ratio:auto;
