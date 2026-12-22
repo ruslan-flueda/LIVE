@@ -204,8 +204,6 @@ dialog[open]{animation:open .3s}
 #preview{z-index:-1}
 
 #concert{z-index:-1}
-#concert:not([hidden])~.headline{text-shadow:0 2px 24px #000b}
-#concert:not([hidden])~.headline .pill{text-shadow:none}
 .player:has(#concert.ready) .heroImage{visibility:hidden}
 @media(min-width:761px){.heroImage{object-position:center}}
 
@@ -265,7 +263,7 @@ dialog[open]{animation:open .3s}
     background:linear-gradient(180deg,#0002 0%,transparent 23% 54%,#0002 63%,#0009 91%,#0006);
   }
   .headline{bottom:2.8%;padding-inline:1%}
-  .headline h1{font-size:var(--title);font-size:min(var(--title),7.72cqw);line-height:.85;text-shadow:0 1px 14px #0005;text-wrap:initial}
+  .headline h1{font-size:var(--title);font-size:min(var(--title),7.72cqw);line-height:.85;text-wrap:initial}
   .headline .pill{margin-top:clamp(16px,6.6cqw,26px);min-height:43px}
   .feed{inset:0;font:400 clamp(11px,3.35cqw,14px)/1.55 Hauss,Arial,sans-serif}
   #comments{position:absolute;left:5.5%;right:5.5%;bottom:calc(4% + 28cqw + 56px)}
