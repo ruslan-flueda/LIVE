@@ -439,3 +439,30 @@ dialog[open]{animation:open .3s}
  .grid .tile.current::after{opacity:0}
  #cameras:not(.current) .cam-hand{visibility:hidden}
 }
+
+/* Individual translate/rotate keep the existing parallax and mobile angles. */
+@media (prefers-reduced-motion:no-preference){
+  .together.staged:not(.dropping)>*{opacity:0;pointer-events:none}
+  .together picture:nth-child(1){--delay:120ms;--tilt:-6deg}
+  .together picture:nth-child(5){--delay:210ms;--tilt:5deg}
+  .together picture:nth-child(2){--delay:310ms;--tilt:4deg}
+  .together picture:nth-child(6){--delay:405ms;--tilt:-5deg}
+  .together picture:nth-child(3){--delay:515ms;--tilt:6deg}
+  .together picture:nth-child(4){--delay:620ms;--tilt:-4deg}
+  .together.dropping>picture{animation:photo-drop 860ms var(--delay) backwards}
+  .together.dropping>div{animation:collage-copy 470ms 680ms cubic-bezier(.2,.7,.25,1) backwards}
+  .together.staged:focus-within>div{animation:none;opacity:1}
+  html.live-frozen .together.dropping>*{animation-play-state:paused}
+}
+@keyframes photo-drop{
+  0%{translate:0 var(--start-y,-130vh);rotate:var(--tilt);animation-timing-function:cubic-bezier(.33,.04,.68,.44)}
+  68%{translate:0 0;rotate:0deg;animation-timing-function:ease-out}
+  81%{translate:0 -4%;rotate:calc(var(--tilt) * -.12);animation-timing-function:ease-in}
+  93%{translate:0 0;rotate:0deg}
+  97%{translate:0 -.55%}
+  100%{translate:0 0;rotate:0deg}
+}
+@keyframes collage-copy{
+  from{opacity:0;translate:0 12px}
+  to{opacity:1;translate:0 0}
+}
