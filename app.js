@@ -125,7 +125,6 @@ questions.forEach(([q,a],i)=>{
 
 // На соседних слайдах видны обложки, играет только центральный фрагмент.
 const carousel=$('#behind'),strip=$('.slides'),slides=all('.slides video');
-const clipPlay=$('.clip-play'),steps=$('.clip-steps');
 const marking=()=>document.documentElement.classList.contains('live-marking');
 const previewStarts=slides.map(video=>Number(video.dataset.start));
 let fullClip=false;
@@ -163,11 +162,8 @@ function canPlayClip(){
 }
 function syncClips(){
   const active=slides[selected];
-  clipPlay.classList.toggle('show-play',!fullClip||stopped);
-  clipPlay.setAttribute('aria-label',!fullClip?'Смотреть целиком':stopped?'Продолжить':'Пауза');
   slides.forEach((video,i)=>{
     video.setAttribute('aria-hidden',String(i!==selected));
-    steps.children[i].setAttribute('aria-current',String(i===selected));
     if(i!==selected)video.pause();
   });
   if(!canPlayClip()){active.pause();return}
@@ -187,7 +183,6 @@ function toggleClip(){
   }else stopped=!stopped;
   syncClips();
 }
-clipPlay.onclick=toggleClip;
 function moveSlide(next){
   if(isFrozen())return;
   cancelAnimationFrame(animationId);
@@ -217,10 +212,6 @@ function moveSlide(next){
 }
 const clampSlide=(v,min,max)=>Math.max(min,Math.min(v,max));
 slides.forEach((video,i)=>{
-  const button=document.createElement('button');
-  button.setAttribute('aria-label',video.getAttribute('aria-label'));
-  button.onclick=()=>{if(i!==selected)moveSlide(i)};
-  steps.append(button);
   video.addEventListener('timeupdate',()=>{
     if(i===selected&&!fullClip&&canPlayClip()&&video.currentTime>=previewStarts[i]+6)moveSlide(i+1);
   });
