@@ -738,7 +738,7 @@ function stageCollage(rect){
   lastProgress=progress;
   photos.forEach((photo,i)=>{
     const t=Math.max(0,Math.min(1,(progress-entranceOrder[i]*.062)/.42));
-    photo.style.setProperty('--away',Math.pow(1-t,3).toFixed(4));
+    photo.style.setProperty('--away',((1-t)**3 * (1+1.5*t)).toFixed(5));
   });
 }
 collage.classList.add('pinned');
