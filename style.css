@@ -37,16 +37,20 @@ nav a:hover{background:#ffffff14}
 .headline a{margin-top:1.4vw}
 .live,#sound{position:absolute;bottom:2.9%;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:40px;height:2.15vw;min-height:30px;font:500 max(13px,1.1vw) Arial;background:#ffffff24;backdrop-filter:blur(12px);padding:0 1.1vw}
 .live{left:1.7%}
-#sound{right:1.7%;min-width:48px}
+#sound{right:1.7%;min-width:48px;z-index:1}
 #sound[aria-pressed=false]::after{content:"";position:absolute;width:18px;height:1.6px;background:#fff;box-shadow:0 1px 1px #0007;rotate:-45deg}
 #sound:hover{background:#ffffff42}
 i{display:inline-block;width:.44em;height:.44em;border-radius:50%;background:#ff2529;animation:pulse 2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 5px #ff252920}}
-.feed{position:absolute;left:2%;top:24%;font:400 max(11px,.94vw)/1.7 Arial;text-align:left;color:#fffc}
-.feed img{width:7.7vw;margin-left:32%;animation:float 3s ease-in-out infinite alternate}
-@keyframes float{to{transform:translateY(-14px) rotate(6deg)}}
-.feed span{opacity:.55}
-.feed p{animation:open .4s}
+.feed{position:absolute;left:2%;top:24%;font:400 max(11px,.94vw)/1.7 Arial;text-align:left;pointer-events:none;text-shadow:0 1px 5px #000b,0 0 16px #0007;color:#fff}
+.hero-fx{position:relative;width:10vw;height:10vw;margin-left:2vw}
+.hero-fx img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 6px #0003)}
+.hero-fx div{position:absolute;top:0;left:0;width:27%;aspect-ratio:1;will-change:transform,opacity}
+.feed span{opacity:.6}
+.feed p{white-space:nowrap;animation:open .32s ease-out}
+.player:after{pointer-events:none}
+#concert{opacity:0}
+#concert.ready{opacity:1}
 .paused *{animation-play-state:paused!important}
 .live-title{display:flex;align-items:baseline;justify-content:center;gap:.22em;white-space:nowrap;line-height:1}
 .badge{display:block;position:relative;background:#262627;padding:.15em .30em .15em .57em;border-radius:.37em}
@@ -202,7 +206,7 @@ dialog[open]{animation:open .3s}
 #concert{z-index:-1}
 #concert:not([hidden])~.headline{text-shadow:0 2px 24px #000b}
 #concert:not([hidden])~.headline .pill{text-shadow:none}
-.player:has(#concert:not([hidden])) .heroImage{visibility:hidden}
+.player:has(#concert.ready) .heroImage{visibility:hidden}
 @media(min-width:761px){.heroImage{object-position:center}}
 
 .mobile-text,.mobile-break{display:none}
@@ -263,9 +267,12 @@ dialog[open]{animation:open .3s}
   .headline{bottom:2.8%;padding-inline:1%}
   .headline h1{font-size:var(--title);font-size:min(var(--title),7.72cqw);line-height:.85;text-shadow:0 1px 14px #0005;text-wrap:initial}
   .headline .pill{margin-top:clamp(16px,6.6cqw,26px);min-height:43px}
-  .feed{top:46.3%;left:auto;right:8.25%;width:23.43%;pointer-events:none}
-  .feed img,#comments{display:none}
-  .feed::after{display:block;content:"";width:130.5%;margin:-15.3%;aspect-ratio:111/137;background:url(assets/m1084.svg) center/contain no-repeat;animation:float 3s ease-in-out infinite alternate}
+  .feed{inset:0;font:400 clamp(11px,3.35cqw,14px)/1.55 Arial}
+  #comments{position:absolute;left:5.5%;right:5.5%;bottom:calc(4% + 28cqw + 56px)}
+  #comments p{overflow:hidden;text-overflow:ellipsis}
+  #comments p:nth-last-child(n+3){display:none}
+  .hero-fx{position:absolute;top:38%;right:8.25%;margin:0;width:21%;height:auto;aspect-ratio:3/4}
+  .hero-fx div{width:37%}
   .live-title{gap:.41em}
   .badge{padding:.30em .57em .39em 1.21em;border-radius:.54em}
   .badge i{width:.29em;height:.29em;left:.50em}
@@ -355,7 +362,7 @@ dialog[open]{animation:open .3s}
 @media(max-width:760px) and (max-height:640px){
   header{height:56px}
   .hero{padding-top:10px}
-  .feed{top:38%;width:20%}
+  .hero-fx{top:30%;width:18%}
   .headline .pill{margin-top:14px}
 }
 @media(max-width:760px) and (orientation:landscape){

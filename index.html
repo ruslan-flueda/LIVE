@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Лайв — онлайн-концерты</title>
 <meta name="theme-color" content="#0a0a0b">
-<link rel="stylesheet" href="style.css?v=1.0.5">
-<script src="app.js?v=1.0.5" defer></script>
+<link rel="stylesheet" href="style.css?v=1.0.6">
+<script src="app.js?v=1.0.6" defer></script>
 <script src="review.js" defer></script>
 </head>
 <body id="top">
@@ -16,14 +16,14 @@
 </header>
 <main>
 <section class="hero">
-<div class="player" title="Перетащи сюда видео для локального просмотра">
+<div class="player">
 <img class="heroImage" alt="Выступление на сцене" src="assets/2374.jpg" fetchpriority="high">
-<video id="concert" playsinline muted loop hidden></video>
-<div class="feed"><img src="assets/2395.svg" alt=""><div id="comments" aria-hidden="true"></div></div>
+<video id="concert" playsinline muted loop autoplay preload="auto" src="assets/hero.mp4"></video>
+<div class="feed"><div class="hero-fx" aria-hidden="true"></div><div id="comments" aria-hidden="true"></div></div>
 <div class="headline"><h1>Концерты из любой<br class="mobile-break"> точки<br class="desktop-break"> мира на твоём<br class="mobile-break"> устройстве</h1>
 <a class="pill" href="#events">Выбрать концерт</a></div>
 <span class="live"><i></i>Live</span>
-<audio id="demo-audio" loop preload="none" src="assets/demo.mp3"></audio>
+
 <button id="sound" aria-pressed="false" aria-label="Включить звук"><img src="assets/2380.svg" alt=""></button>
 </div>
 </section>

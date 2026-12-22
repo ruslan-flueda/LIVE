@@ -1,6 +1,4 @@
 'use strict';
-// Подключение исходника, например 'assets/concert.mp4'.
-let concertSource = '';
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -242,75 +240,130 @@ function toggleMenu(open){
 menu.onclick=()=>toggleMenu(nav.hidden);
 document.addEventListener('click',e=>{if(!menu.contains(e.target))toggleMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!nav.hidden){toggleMenu(false);menu.focus()}});
-const feed=$('#comments');
-const messages=[['taund_7','ОЛЕГ ДАЛ ЖАРУ'],['trapkid','этот флоу не спутать'],['sanya_808','басом снесло 🔥'],['k1ra.wav','жду Дежавю'],['tim','этот свет 🔥'],['anya','на повтор!'],['stereo','все здесь?'],['misha','ещё одну 🙏']];
-let messageIndex=0;
-function addComment(){
-  const [author,msg]=messages[messageIndex++%messages.length];
-  const p=document.createElement('p');
-  p.innerHTML='<span>'+author+': </span>'+msg;
-  feed.append(p);
-  if(feed.children.length>4)feed.firstElementChild.remove();
-}
-for(let i=0;i<4;i++)addComment();
-const video=$('#concert'),sound=$('#sound'),player=$('.player');
-const demoAudio=$('#demo-audio');
-demoAudio.volume=.62;
-let paused=reduced.matches,visible=true,soundOn=false;
-function soundState(){
-  sound.setAttribute('aria-pressed',String(soundOn));
-  sound.setAttribute('aria-label',soundOn?'Выключить звук':'Включить звук');
-  video.muted=!soundOn;
-}
-sound.onclick=()=>{
-  soundOn=!soundOn;
-  if(soundOn)paused=false;
-  soundState();playState();
-};
-soundState();
-function playState(){
-  const stop=document.documentElement.classList.contains("live-frozen")||paused||!visible||document.hidden||dialog.open;
-  player.classList.toggle('paused',stop);
-  if(!concertSource&&soundOn&&!stop){
-    if(demoAudio.paused)demoAudio.play().catch(()=>{if(!concertSource&&soundOn&&demoAudio.paused&&!player.classList.contains("paused")){soundOn=false;soundState()}});
-  }else demoAudio.pause();
-  if(concertSource){
-    if(stop)video.pause();
-    else video.play().catch(()=>{video.hidden=true});
-  }
-}
 const preview=$('#preview');
-function loadConcert(url){
-  concertSource=url;
-  video.onplaying=()=>{video.hidden=false;sound.hidden=false};
-  video.onerror=()=>{
-    video.hidden=true;soundOn=false;soundState();
-    concertSource='';
-    show('Не получилось открыть ролик','Попробуй MP4 с видеокодеком H.264.');
+(()=>{
+  const video=$('#concert'),sound=$('#sound'),player=$('.player');
+  const feed=$('#comments'),fx=$('.hero-fx');
+  // First frame of each concert in the 30 fps master.
+  const scenes=[
+    [0,'Хаски', ['flame','bolt','flame','love'], .59, [
+      'Хаскиии','вы видите эту маску?','мне уже страшно ахах','свет в такт 🔥',
+      'как он в ней читает','этот флоу ни с чем не спутать','Дима 🖤','в наушниках вообще жесть']],
+    [209,'Cream Soda', ['spark','love','bolt','spark'], .49, [
+      'ООО КРЕМ СОДА','добавьте баса','я уже встала с дивана','вот это свет',
+      'а будет «Плачу на техно»?','у меня кухня теперь клуб','кто тоже танцует?','соседи тоже уже']],
+    [412,'Сироткин', ['love','note','spark','love'], .81, [
+      'Сироткин ❤️','ребят тише','как же я люблю этот звук','ударные слышно так близко',
+      'Серёжа 🥹','этот тёплый свет…','весь зал поёт','можно я тут останусь']],
+    [634,'Linkin Park', ['bolt','flame','bolt','flame'], .43, [
+      'LINKIN PARK','Майк 🔥','врубаю погромче','я снова в 2007',
+      'слышите зал??','ЭМИЛИ','как она к ним вышла 😭','голос сорвал дома']],
+    [899,'Noize MC', ['bolt','note','flame','bolt'], .56, [
+      'ВАНЯЯЯ','Noize MC 🤘','вот он с гитарой','что за жилет ахаха',
+      'техника безопасности','как он успевает дышать','гитару погромче!','ну какой же он']],
+    [1155,'Boiler Room · Узбекистан', ['spark','bolt','flame','spark'], .46, [
+      'Boiler Room 🇺🇿','салом из Ташкента','кто знает трек?','мне нужен весь сет',
+      'ОПА','девушка слева это я','как он по пэдам лупит','таймкод сохранил']],
+    [1413,'Mac DeMarco', ['love','note','love','spark'], .85, [
+      'Mac DeMarco 🫶','мак в своей кепке','ну всё, я растаяла','как будто поёт на кухне',
+      'этот голос…','жду Chamber of Reflection','где моя гитара','ещё одну 🙏']]
+  ];
+  const users=['tim','anya','stereo','misha','taund_7','trapkid','sanya_808','k1ra.wav','dasha','aziz','mira','nikita'];
+  const particles=Array.from({length:4},()=>{
+    const el=document.createElement('div'),icon=new Image();
+    icon.alt='';el.append(icon);fx.append(el);
+    return {el,icon};
+  });
+  let lastScene=-1,lastLine=-1;
+  function render(time){
+    const frame=Math.floor(time*30+.001);
+    let scene=0;
+    while(scene+1<scenes.length&&frame>=scenes[scene+1][0])scene++;
+    const [start,,icons,period,lines]=scenes[scene];
+    const age=Math.max(0,time-start/30);
+    const line=Math.min(lines.length-4,Math.max(0,Math.floor(age/1.45)));
+    if(scene!==lastScene||line!==lastLine){
+      if(scene!==lastScene||line!==lastLine+1)feed.replaceChildren();
+      else feed.firstElementChild.remove();
+      for(let i=line+feed.children.length;i<line+4;i++){
+        const p=document.createElement('p'),name=document.createElement('span');
+        name.textContent=users[(scene*5+i)%users.length]+': ';
+        p.append(name,lines[i]);feed.append(p);
+      }
+      lastScene=scene;lastLine=line;
+    }
+    // Position each icon from media time so buffering and looping need no timers.
+    const beat=reduced.matches ? .25 : age/period+.25;
+    particles.forEach(({el,icon},i)=>{
+      const progress=(beat+i)%4/4;
+      const kind=icons[(Math.floor((beat+i)/4)+i)%4];
+      if(icon.dataset.kind!==kind){
+        icon.dataset.kind=kind;icon.src='assets/'+kind+'.svg';
+      }
+      const x=35+[0,113,50,157][i]+Math.sin(progress*6+i)*23;
+      const opacity=Math.min(1,progress*7,(1-progress)*4);
+      el.style.opacity=opacity;
+      el.style.transform='translate('+x+'%,'+(270-progress*345)+'%) rotate('+((progress-.5)*24*(i%2?1:-1))+'deg) scale('+((.88+i*.09)*(.6+.4*opacity))+')';
+    });
+  }
+  let visible=true,paused=reduced.matches,customURL='',raf=0;
+  function tick(){
+    raf=0;
+    if(video.paused||customURL)return;
+    render(video.currentTime);
+    raf=requestAnimationFrame(tick);
+  }
+  function soundState(){
+    sound.setAttribute('aria-pressed',String(!video.muted));
+    sound.setAttribute('aria-label',video.muted?'Включить звук':'Выключить звук');
+  }
+  function playState(){
+    const stop=isFrozen()||paused||!visible||document.hidden||dialog.open;
+    player.classList.toggle('paused',stop);
+    if(stop){video.pause();return}
+    video.play().catch(err=>{
+      if(err.name==='NotAllowedError'&&!video.muted){
+        video.muted=true;soundState();video.play().catch(()=>{});
+      }
+    });
+  }
+  video.muted=true;
+  soundState();
+  sound.onclick=()=>{
+    paused=false;video.muted=!video.muted;soundState();playState();
   };
-  video.src=url;
+  video.onvolumechange=soundState;
+  video.onplaying=()=>{
+    video.classList.add('ready');
+    if(!raf)tick();
+  };
+  video.onseeked=()=>{if(!customURL)render(video.currentTime)};
+  video.onerror=()=>{
+    video.classList.remove('ready');
+    video.muted=true;soundState();
+    if(customURL)show('Не получилось открыть ролик','Попробуй MP4 с видеокодеком H.264.');
+  };
+  player.ondragover=e=>{e.preventDefault();player.classList.add('over')};
+  player.ondragleave=()=>player.classList.remove('over');
+  player.ondrop=e=>{
+    e.preventDefault();player.classList.remove('over');
+    const file=e.dataTransfer.files[0];
+    if(!file?.type.startsWith('video/'))return;
+    if(customURL)URL.revokeObjectURL(customURL);
+    customURL=URL.createObjectURL(file);
+    paused=false;video.muted=true;soundState();
+    $('.feed').hidden=true;
+    video.src=customURL;playState();
+  };
+  document.addEventListener('visibilitychange',playState);
+  document.addEventListener('live-review-freeze',()=>{playState();requestRefresh()});
+  new MutationObserver(playState).observe(dialog,{attributes:true,attributeFilter:['open']});
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;playState()}).observe(player);
+  reduced.addEventListener('change',()=>{paused=reduced.matches;playState()});
+  render(0);
+  if(!video.paused&&video.readyState>=2)video.onplaying();
   playState();
-
-}
-player.ondragover=e=>{e.preventDefault();player.classList.add('over')};
-player.ondragleave=()=>player.classList.remove('over');
-player.ondrop=e=>{
-  e.preventDefault();
-  player.classList.remove('over');
-  const file=e.dataTransfer.files[0];
-  if(!file?.type.startsWith('video/'))return;
-  if(concertSource.startsWith('blob:')) URL.revokeObjectURL(concertSource);
-  paused=false;
-  soundOn=false;soundState();
-  loadConcert(URL.createObjectURL(file));
-};
-
-document.addEventListener('visibilitychange',playState);
-document.addEventListener('live-review-freeze',()=>{playState();requestRefresh()});
-new MutationObserver(playState).observe(dialog,{attributes:true,attributeFilter:['open']});
-new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;playState()}).observe(player);
-setInterval(()=>{if(!phone.matches&&!player.classList.contains('paused'))addComment()},2800);
-
+})();
 // One playback owner for the feature grid. Desktop runs clockwise, mobile follows scroll.
 const featureGrid=$('#features .grid');
 const featureOrder=['quality','clips','reactions','chat','cameras'].map(id=>document.getElementById(id));
@@ -462,7 +515,7 @@ function ownsStage(tile){
   phone.addEventListener('change',selectFormat);
   featureGrid.addEventListener('playback',playback);
 })();
-if(concertSource)loadConcert(concertSource);
+
 // The edit uses 30 fps timecode 00:03:24 and 00:07:19.
 const cuts=[0,114/30,229/30];
 function cameraPose(time,duration){
