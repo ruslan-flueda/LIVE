@@ -320,9 +320,10 @@ function installSequence(){
   let active=null,visible=false,running=false,remaining=0,started=0,timer=0,frame=0;
   let preferred=cards.find(el=>'#'+el.id===location.hash);
   const editor=$('#chat input');
-  const duration={quality:3200,clips:6500,reactions:6500,chat:6150,cameras:16500};
+  const duration={quality:1600,clips:6500,reactions:3250,chat:6150,cameras:16500};
+  let hovered=null;
   function advance(){
-    if(!running||phone.matches)return;
+    if(!running||phone.matches||hovered===active)return;
     const player=active.querySelector('video');
     if(player&&!player.paused&&!player.ended&&active.id!=='reactions'&&player.currentTime>0&&player.duration-player.currentTime>.2){
       remaining=1500;arm();return;
@@ -332,7 +333,7 @@ function installSequence(){
   function arm(){
     clearTimeout(timer);
     started=performance.now();
-    if(running&&!phone.matches&&!(active.id==='chat'&&document.activeElement===editor))
+    if(running&&!phone.matches&&hovered!==active&&!(active.id==='chat'&&document.activeElement===editor))
       timer=setTimeout(advance,Math.max(remaining,50));
   }
   function update(){
@@ -360,7 +361,7 @@ function installSequence(){
     remaining=duration[tile.id];
     const movie=tile.querySelector('video');
     if(movie){
-      movie.loop=phone.matches||tile.id==='reactions';
+      movie.loop=phone.matches||tile===hovered||tile.id==='reactions';
       if(tile.id!=='reactions'&&movie.readyState>0)movie.currentTime=0;
     }
     running=false;
@@ -372,7 +373,7 @@ function installSequence(){
     frame=0;
     const r=featureGrid.getBoundingClientRect();
     visible=Math.min(innerHeight,r.bottom)-Math.max(0,r.top)>Math.min(innerHeight,r.height)*.16;
-    if(visible){
+    if(visible&&!hovered){
       if(phone.matches){
         const distance=card=>{
           const rect=card.getBoundingClientRect();
@@ -387,12 +388,42 @@ function installSequence(){
   function queue(){if(!frame)frame=requestAnimationFrame(measure)}
   for(const card of cards){
     const movie=card.querySelector('video');
+    function selectByMouse(e){
+      if(e.pointerType==='touch'||isFrozen()||marking()||dialog.open)return;
+      if(hovered===card&&active===card)return;
+      hovered=card;
+      if(active!==card)choose(card);
+      clearTimeout(timer);
+      if(movie)movie.loop=true;
+      queue();
+    }
+    card.addEventListener('pointerenter',selectByMouse);
+    card.addEventListener('pointermove',selectByMouse);
+    // Embedded previews may forward mouse events without pointerenter.
+    function mouseFallback(e){
+      if(!e.sourceCapabilities?.firesTouchEvents)selectByMouse(e);
+    }
+    card.addEventListener('mouseenter',mouseFallback);
+    card.addEventListener('mousemove',mouseFallback);
+    function release(){
+      if(hovered!==card)return;
+      hovered=null;
+      if(movie)movie.loop=phone.matches||card.id==='reactions';
+      if(phone.matches)queue();
+      if(active===card){
+        remaining=duration[card.id];
+        arm();
+      }
+    }
+    card.addEventListener('mouseleave',release);
+    card.addEventListener('pointerleave',release);
+    card.addEventListener('pointercancel',release);
     if(movie)movie.addEventListener('ended',()=>{if(card===active&&movie.ended)advance()});
   }
   function interact(e){
     if(isFrozen()||marking()||reduced.matches)return;
     const tile=e.target.closest('.tile');
-    if(!tile||tile.id==='quality')return;
+    if(!tile||tile.id==='quality'||(hovered&&hovered!==tile&&e.type==='focusin'))return;
     if(tile!==active)choose(tile);
     else if(tile.id!=='clips'){remaining=duration[tile.id];arm()}
   }
@@ -405,7 +436,7 @@ function installSequence(){
   });
   addEventListener('scroll',queue,{passive:true});
   addEventListener('resize',queue);
-  phone.addEventListener('change',()=>{choose(active||cards[0],true);queue()});
+  phone.addEventListener('change',()=>{hovered=null;choose(active||cards[0],true);queue()});
   document.addEventListener('visibilitychange',update);
   document.addEventListener('live-review-freeze',update);
   new MutationObserver(update).observe(dialog,{attributes:true,attributeFilter:['open']});
