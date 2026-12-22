@@ -373,7 +373,7 @@ function installSequence(){
     frame=0;
     const r=featureGrid.getBoundingClientRect();
     visible=Math.min(innerHeight,r.bottom)-Math.max(0,r.top)>Math.min(innerHeight,r.height)*.16;
-    if(visible){
+    if(visible&&!hovered){
       if(phone.matches){
         const distance=card=>{
           const rect=card.getBoundingClientRect();
@@ -388,25 +388,34 @@ function installSequence(){
   function queue(){if(!frame)frame=requestAnimationFrame(measure)}
   for(const card of cards){
     const movie=card.querySelector('video');
-    card.addEventListener('pointerenter',e=>{
-      if(e.pointerType!=='mouse'||phone.matches||isFrozen()||marking()||reduced.matches||dialog.open)return;
-      if(document.activeElement===editor&&card.id!=='chat')return;
+    function selectByMouse(e){
+      if(e.pointerType==='touch'||isFrozen()||marking()||dialog.open)return;
+      if(hovered===card&&active===card)return;
       hovered=card;
       if(active!==card)choose(card);
-      else{
-        clearTimeout(timer);
-        if(movie)movie.loop=true;
-      }
-    });
+      clearTimeout(timer);
+      if(movie)movie.loop=true;
+      queue();
+    }
+    card.addEventListener('pointerenter',selectByMouse);
+    card.addEventListener('pointermove',selectByMouse);
+    // Embedded previews may forward mouse events without pointerenter.
+    function mouseFallback(e){
+      if(!e.sourceCapabilities?.firesTouchEvents)selectByMouse(e);
+    }
+    card.addEventListener('mouseenter',mouseFallback);
+    card.addEventListener('mousemove',mouseFallback);
     function release(){
       if(hovered!==card)return;
       hovered=null;
       if(movie)movie.loop=phone.matches||card.id==='reactions';
+      if(phone.matches)queue();
       if(active===card){
         remaining=duration[card.id];
         arm();
       }
     }
+    card.addEventListener('mouseleave',release);
     card.addEventListener('pointerleave',release);
     card.addEventListener('pointercancel',release);
     if(movie)movie.addEventListener('ended',()=>{if(card===active&&movie.ended)advance()});
@@ -414,7 +423,7 @@ function installSequence(){
   function interact(e){
     if(isFrozen()||marking()||reduced.matches)return;
     const tile=e.target.closest('.tile');
-    if(!tile||tile.id==='quality')return;
+    if(!tile||tile.id==='quality'||(hovered&&hovered!==tile&&e.type==='focusin'))return;
     if(tile!==active)choose(tile);
     else if(tile.id!=='clips'){remaining=duration[tile.id];arm()}
   }
