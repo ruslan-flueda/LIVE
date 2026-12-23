@@ -494,6 +494,12 @@
   }
   .stack {
     inset: 0 -28%;
+    transform: none;
+    transition: none;
+  }
+  /* На телефоне логотип и перфорация уже входят в изображение билета. */
+  .ticket > img {
+    display: none;
   }
   .ticket h2 {
     font-size: 5.7vw;

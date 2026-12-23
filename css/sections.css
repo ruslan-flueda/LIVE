@@ -710,7 +710,7 @@ h3 img {
   top: 43.5%;
   aspect-ratio: 854/392;
 }
-.ticket > img:first-child {
+.ticket picture img {
   width: 100%;
 }
 .ticket > img:nth-child(2) {
