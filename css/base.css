@@ -28,7 +28,8 @@
   --rad: 1.15vw;
   --pink: #ff367e;
   scroll-behavior: smooth;
-  scroll-padding-top: 6vh;
+  --header-height: max(48px, 5.2vw);
+  scroll-padding-top: calc(var(--header-height) + 12px);
 }
 body,
 h1,
@@ -121,19 +122,26 @@ section > p {
 
 /* Шапка и навигация */
 header {
-  height: 5.2vw;
-  position: relative;
+  height: var(--header-height);
+  position: sticky;
+  top: 0;
+  background: var(--bg);
   display: grid;
   place-items: center;
-  z-index: 5;
+  z-index: 20;
 }
 .brand {
   width: 5.76vw;
   min-width: 72px;
 }
-#menu {
+.navigation {
   position: absolute;
-  left: 1.4vw;
+  inset-block: 0;
+  left: var(--gap);
+  display: grid;
+  align-items: center;
+}
+#menu {
   width: 4vw;
   min-width: 44px;
   height: 44px;
@@ -145,8 +153,11 @@ header {
 }
 nav {
   position: absolute;
-  left: 1.4vw;
+  left: 0;
   top: 95%;
+  width: max-content;
+  max-height: calc(100dvh - var(--header-height) - 12px);
+  overflow: auto;
   background: #212123f5;
   backdrop-filter: blur(20px);
   padding: 14px;

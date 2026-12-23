@@ -27,14 +27,33 @@ export function initPage() {
       'Конфиденциальность',
       'Этот прототип работает локально. Сообщения из демочата остаются на устройстве до перезагрузки страницы. Регистрация и платежи не подключены.',
     );
-  const menu = $('#menu'),
+  const navigation = $('.navigation'),
+    menu = $('#menu'),
     nav = $('#nav');
 
+  let closeTimer;
+
   function toggleMenu(open) {
+    clearTimeout(closeTimer);
     menu.setAttribute('aria-expanded', String(open));
     nav.hidden = !open;
   }
-  menu.onclick = () => toggleMenu(nav.hidden);
+  menu.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'mouse') toggleMenu(true);
+  });
+  // Даём курсору время пересечь зазор по диагонали.
+  navigation.addEventListener('pointerenter', () => clearTimeout(closeTimer));
+  navigation.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'mouse' && !nav.contains(document.activeElement))
+      closeTimer = setTimeout(() => toggleMenu(false), 180);
+  });
+  navigation.addEventListener('focusout', (event) => {
+    if (!navigation.contains(event.relatedTarget)) toggleMenu(false);
+  });
+  menu.onclick = (event) => {
+    // Клик мышью не закрывает только что открывшееся меню. Тап и Enter переключают его.
+    if (event.pointerType !== 'mouse' || !event.detail) toggleMenu(nav.hidden);
+  };
   document.addEventListener('click', (e) => {
     if (!menu.contains(e.target)) toggleMenu(false);
   });
