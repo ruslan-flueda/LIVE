@@ -97,11 +97,11 @@
     background: #10100f;
     container-type: inline-size;
   }
-  .heroImage,
   #concert {
-    object-position: 52.1% 50%;
+    object-position: center 30%;
   }
   .heroImage {
+    object-position: 52.1% 50%;
     transform: scale(1.06);
     animation: phone-pan 16s ease-in-out infinite alternate;
   }
@@ -424,69 +424,173 @@
   .reel img {
     border-radius: 2.6vw;
   }
-  h3 {
-    font-size: clamp(18px, 5.3vw, 27px);
-    gap: 0.5em;
-    line-height: 1.01;
+  /* Мобильные сцены из макета шириной 402 px */
+  #closer {
+    --scene-width: min(100vw, 510px);
   }
-  h3 small {
-    font-size: 0.64em;
+  #closer > h2 {
+    max-width: var(--rail);
   }
-  h3 img {
-    width: min(16vw, 86px);
+  #closer article {
+    width: var(--scene-width);
+    margin-inline: auto;
+    container-type: inline-size;
+  }
+  #closer h3 {
+    position: absolute;
+    display: block;
+    margin: 0;
+    padding: 0;
+    font-size: 8.95cqw;
+    line-height: 0.91;
+    width: max-content;
+  }
+  #closer h3 img {
+    width: 25cqw;
+    position: absolute;
+    top: 0;
+  }
+  #closer h3 span {
+    display: block;
+    position: relative;
+  }
+  #closer h3 small {
+    position: static;
+    font-weight: 700;
+    font-size: 4.48cqw;
+    margin-bottom: 1.6cqw;
+    white-space: nowrap;
   }
   .story-track:first-of-type {
-    margin-top: clamp(70px, 20vw, 106px);
+    margin-top: min(24vw, 120px);
   }
-  .meet {
-    --half-scene: calc(var(--rail) * 0.36);
-    margin: 0 auto;
-    width: var(--rail);
-    height: calc(var(--rail) * 0.94);
+  #closer .meet {
+    --scene-width: min(100vw, 510px, 49svh);
+    --half-scene: calc(var(--scene-width) * 0.95 - 34px);
+    height: calc(var(--scene-width) * 1.93);
   }
-  .merch {
-    --half-scene: min(46vw, 240px);
+  .meet h3 {
+    top: 154.8cqw;
+    left: 5cqw;
   }
-  .backstage {
-    --half-scene: 40vw;
+  .meet h3 img {
+    left: 6.5cqw;
+  }
+  .meet h3 span {
+    padding-top: 21cqw;
+    white-space: nowrap;
+  }
+  .meet h3 small {
+    margin-left: 32cqw;
   }
   .call {
+    width: 90.3%;
+    left: 4.85%;
+    top: 0;
+    aspect-ratio: 363/646;
+    transform: none;
+  }
+  .call-frame {
+    inset: 0;
+    border-radius: 4cqw;
+    overflow: hidden;
+    transform: none;
+  }
+  .call-frame video {
+    inset: 0;
     width: 100%;
-    top: calc(var(--rail) * 0.18);
-    left: 0;
-    transform: translateY(calc(var(--offset, 0) * 2vw));
+    height: 100%;
+    clip-path: none;
+  }
+  .call-icons {
+    width: 53%;
+    left: 23.5%;
+    bottom: 3%;
   }
   .merch {
-    width: min(100%, 520px);
-    margin: auto;
-    aspect-ratio: 402/373;
-    height: auto;
+    height: calc(var(--scene-width) * 2.8);
+    --half-scene: calc(var(--scene-width) * 1.04);
   }
   .merch h3 {
-    margin-right: var(--gutter);
+    right: 8cqw;
+    top: 77cqw;
+    transform: rotate(-3deg);
   }
-  .shirts {
-    top: 21%;
-    left: -40%;
-    right: 0;
+  .merch h3 img {
+    right: 3cqw;
   }
-  .backstage h3 {
+  .merch h3 span {
+    width: 76cqw;
+    padding-top: 18cqw;
+    transform: skewX(-12deg);
+  }
+  .merch h3 small {
+    margin-right: 28cqw;
+  }
+  .shirts > img {
+    display: none;
+  }
+  .merch .shirts picture {
+    width: 94%;
+    aspect-ratio: 377/397;
+    translate: -50% -50%;
+    rotate: var(--angle);
+    pointer-events: none;
+  }
+  .shirts picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .merch .shirts picture:nth-child(1) {
+    left: 1%;
+    top: 20%;
+    --angle: 78deg;
+  }
+  .merch .shirts picture:nth-child(2) {
+    left: -1.5%;
+    top: 44%;
+    --angle: 53deg;
+  }
+  .merch .shirts picture:nth-child(3) {
+    left: 38.5%;
+    top: 57%;
+    --angle: 29deg;
+  }
+  .merch .shirts picture:nth-child(4) {
+    left: 90%;
+    top: 70%;
+    --angle: 30deg;
+  }
+  .backstage {
+    --half-scene: calc(var(--scene-width) * 0.47);
+  }
+  #closer .backstage h3 {
+    position: relative;
     margin: auto;
-    padding-top: min(16vw, 86px);
-    font-size: clamp(18px, 5.3vw, 27px);
+    text-align: center;
   }
   .backstage h3 img {
-    left: 0;
-  }
-  .backstage h3 small {
-    left: min(18vw, 96px);
+    left: 13cqw;
   }
   .backstage h3 span {
-    max-width: 12em;
+    padding-top: 14cqw;
+  }
+  .backstage h3 small {
+    margin-left: 36cqw;
   }
   #behind {
-    --slide-width: 82vw;
-    margin-top: 8vw;
+    --slide-width: var(--rail);
+    margin-top: 6cqw;
+  }
+  .slides > :is(video, img) {
+    clip-path: none;
+    border-radius: 3cqw;
+  }
+  @media (max-aspect-ratio: 3/4) and (prefers-reduced-motion: no-preference) {
+    #closer .story-track > .meet {
+      top: max(var(--header-height), calc(50svh - var(--half-scene)));
+    }
   }
 
   #tickets {
@@ -516,17 +620,25 @@
   }
   #faq {
     width: var(--rail);
-    font-size: clamp(16px, 3.95vw, 18px);
+    font-size: var(--body);
+    font-weight: 400;
+  }
+  .faq-item {
+    margin-bottom: 12px;
+  }
+  .open .question {
+    font-weight: 700;
   }
   .question {
-    min-height: 62px;
-    padding: 20px 10px;
+    min-height: 72px;
+    padding: 16px;
     line-height: 1.25;
     gap: 0.65em;
   }
   .answer p {
-    padding: 0 12px 20px;
-    font-size: 0.95em;
+    padding: 0 16px 16px;
+    font-size: 1em;
+    line-height: 1.23;
   }
   .end {
     margin: var(--section) auto;
@@ -534,9 +646,10 @@
   .end > div {
     --clip-radius: 22px;
     width: var(--rail);
-    aspect-ratio: 363/480;
-    max-height: 76svh;
-    border: 2px solid #191919;
+    aspect-ratio: 363/646;
+    max-height: 86svh;
+    background: linear-gradient(259deg, #0e0e0f 33%, #28282c 46%, #0e0e0f 61%);
+    border: 5px solid #191919;
     border-radius: 22px;
   }
   .end h2 {

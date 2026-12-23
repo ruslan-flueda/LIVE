@@ -557,41 +557,42 @@ h3 img {
   inset: 0;
   pointer-events: none;
 }
-.shirts img {
+.shirts picture,
+.shirts > img {
   position: absolute;
   transform: translateX(calc(var(--fold, 0) * var(--drift))) rotate(calc(var(--fold, 0) * -19deg));
   transition: scale 0.45s;
   pointer-events: auto;
 }
-.shirts img:hover {
+.shirts > :hover {
   scale: 1.07;
   z-index: 2;
 }
-.shirts img:nth-child(1) {
+.shirts > :nth-child(1) {
   width: 35%;
   left: 27%;
   top: -10%;
   --drift: 12vw;
 }
-.shirts img:nth-child(2) {
+.shirts > :nth-child(2) {
   width: 30%;
   left: 40%;
   top: 20%;
   --drift: 3vw;
 }
-.shirts img:nth-child(3) {
+.shirts > :nth-child(3) {
   width: 28.5%;
   left: 54.5%;
   top: 23%;
   --drift: -9vw;
 }
-.shirts img:nth-child(4) {
+.shirts > :nth-child(4) {
   width: 28%;
   left: 71%;
   top: 21%;
   --drift: -19vw;
 }
-.shirts img:nth-child(5) {
+.shirts > :nth-child(5) {
   width: 13.7%;
   right: 0;
   top: 24%;

@@ -13,6 +13,16 @@ export function initMeeting() {
   const meeting = $('.call video');
   let meetingVisible = false;
 
+  function setMeetingLayout() {
+    meeting.poster = mobile.matches ? 'assets/meeting-mobile.jpg' : 'assets/meeting.webp';
+  }
+  setMeetingLayout();
+  mobile.addEventListener('change', () => {
+    setMeetingLayout();
+    meeting.load();
+    syncMeeting();
+  });
+
   function syncMeeting() {
     if (!meetingVisible || document.hidden || dialog.open || isFrozen() || reducedMotion.matches) {
       if (!meeting.paused) meeting.pause();
@@ -65,7 +75,7 @@ export function initCarousel() {
     const distance = Math.abs(x);
     node.hidden = distance > 1.4;
     if (node.hidden) return;
-    const gap = mobile.matches ? 87 : 69;
+    const gap = mobile.matches ? 106 : 69;
     const strength = Math.min(1, distance);
     node.style.transform =
       'translateX(' +
