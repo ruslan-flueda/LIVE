@@ -1,0 +1,166 @@
+/* Шрифты и общие правила */
+@font-face {
+  font-family: Hauss;
+  src: url(../assets/Regular.woff2) format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Hauss;
+  src: url(../assets/Medium.woff2) format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Hauss;
+  src: url(../assets/Bold.woff2) format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --gap: 1.389vw;
+  --action-size: 0.875rem;
+  --bg: #0a0a0b;
+  --rad: 1.15vw;
+  --pink: #ff367e;
+  scroll-behavior: smooth;
+  scroll-padding-top: 6vh;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: #fff;
+  font:
+    500 clamp(15px, 1.25vw, 24px) / 1.2 Hauss,
+    Arial,
+    sans-serif;
+  text-align: center;
+  overflow-x: hidden;
+}
+main {
+  overflow: clip;
+}
+button,
+a,
+input {
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+button,
+a {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button {
+  transition:
+    background 0.3s,
+    color 0.3s,
+    transform 0.3s;
+}
+button:active:not(.pill, .card, .question, .react) {
+  scale: 0.97;
+}
+:focus-visible {
+  outline: 3px solid #ff508a;
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+img {
+  display: block;
+  max-width: 100%;
+  user-select: none;
+}
+h1,
+h2,
+h3 {
+  font-size: 3.595vw;
+  font-weight: 500;
+  line-height: 0.91;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+section > p {
+  margin-top: 1.1vw;
+  font-weight: 400;
+}
+.wide {
+  padding: 0 var(--gap);
+}
+.pill {
+  font-size: var(--action-size);
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(42px, 3.05vw, 58px);
+  background: #fafafa;
+  color: #0a0a0b;
+  border-radius: 99px;
+  padding: 10px clamp(20px, 1.67vw, 30px);
+  transition: background 0.22s;
+}
+.pill:hover {
+  background: #dedede;
+}
+
+/* Шапка и навигация */
+header {
+  height: 5.2vw;
+  position: relative;
+  display: grid;
+  place-items: center;
+  z-index: 5;
+}
+.brand {
+  width: 5.76vw;
+  min-width: 72px;
+}
+#menu {
+  position: absolute;
+  left: 1.4vw;
+  width: 4vw;
+  min-width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+#menu[aria-expanded='true'] {
+  transform: rotate(90deg);
+}
+nav {
+  position: absolute;
+  left: 1.4vw;
+  top: 95%;
+  background: #212123f5;
+  backdrop-filter: blur(20px);
+  padding: 14px;
+  border: 1px solid #ffffff20;
+  border-radius: 22px;
+  text-align: left;
+  animation: open 0.3s;
+}
+nav a {
+  font-size: var(--action-size);
+  display: block;
+  padding: 13px 20px;
+  border-radius: 12px;
+}
+nav a:hover {
+  background: #ffffff14;
+}

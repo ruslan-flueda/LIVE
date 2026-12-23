@@ -1,0 +1,632 @@
+/* Мобильная вёрстка */
+.mobile-text,
+.mobile-break {
+  display: none;
+}
+@media (max-width: 760px) {
+  :root {
+    --gutter: clamp(16px, 4.975vw, 24px);
+    --gap: var(--gutter);
+    --rad: clamp(14px, 4vw, 20px);
+    --rail: min(calc(100vw - 2 * var(--gutter)), 460px);
+    --section: clamp(86px, 29.35vw, 144px);
+    --title: clamp(22px, 6.965vw, 35px);
+    --body: clamp(16px, 4.48vw, 20px);
+    -webkit-text-size-adjust: 100%;
+  }
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
+  body {
+    --bg: #09090a;
+    font-size: var(--body);
+  }
+  .mobile-text {
+    display: inline;
+  }
+  .desktop-text {
+    display: none;
+  }
+  .list .card div {
+    --rad: 12px;
+  }
+  .list .card small {
+    font-size: 14px;
+  }
+  dialog .pill {
+    font-size: 16px;
+  }
+  .question:after {
+    flex-shrink: 0;
+  }
+  header {
+    height: 70px;
+    max-width: 510px;
+    margin: auto;
+  }
+  #menu {
+    left: var(--gutter);
+    width: 56px;
+    height: 48px;
+  }
+  .brand {
+    width: 83px;
+  }
+  nav {
+    left: var(--gutter);
+    top: 90%;
+    max-height: 75svh;
+    overflow: auto;
+  }
+  .wide {
+    padding: 0;
+    width: var(--rail);
+    margin-inline: auto;
+  }
+  h1,
+  h2 {
+    font-size: var(--title);
+    line-height: 0.89;
+    letter-spacing: -0.02em;
+  }
+  .mobile-break {
+    display: block;
+  }
+  .desktop-break {
+    display: none;
+  }
+  .pill {
+    min-height: 44px;
+    font-size: var(--body);
+    line-height: 1.16;
+    padding: 10px 24px;
+  }
+  .hero {
+    padding: clamp(14px, 4.25svh, 35px) 0 var(--section);
+  }
+  .hero::before {
+    display: none;
+  }
+  /* Вертикальный плеер. На коротких экранах оставляем кнопку в поле зрения. */
+  .player {
+    width: calc(var(--rail) + 1px);
+    aspect-ratio: 363/646;
+    --clip-radius: var(--rad);
+    max-height: max(445px, calc(100svh - 122px));
+    border-radius: var(--clip-radius);
+    background: #10100f;
+    container-type: inline-size;
+  }
+  .heroImage,
+  #concert {
+    object-position: 52.1% 50%;
+  }
+  .heroImage {
+    transform: scale(1.06);
+    animation: phone-pan 16s ease-in-out infinite alternate;
+  }
+  .live,
+  #sound {
+    bottom: auto;
+    top: 5.5cqw;
+    height: 42px;
+    padding: 0 16px;
+    min-width: 53px;
+    background: #ffffff1f;
+    border-radius: 20px;
+    backdrop-filter: blur(19px);
+  }
+  .live {
+    left: 5.5%;
+    color: #ffffffae;
+    font-size: 16px;
+  }
+  .live i {
+    width: 7px;
+    height: 7px;
+  }
+  #sound {
+    right: 5.5%;
+  }
+  #sound img {
+    width: 17px;
+  }
+  .player::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px #ffffff18;
+  }
+  .player::after {
+    border: none;
+    background: linear-gradient(180deg, #0002 0%, transparent 23% 54%, #0002 63%, #0009 91%, #0006);
+  }
+  .headline {
+    bottom: 2.8%;
+    padding-inline: 1%;
+  }
+  .headline h1 {
+    font-size: var(--title);
+    font-size: min(var(--title), 7.72cqw);
+    line-height: 0.85;
+    text-wrap: initial;
+  }
+  .headline .pill {
+    margin-top: clamp(16px, 6.6cqw, 26px);
+    min-height: 43px;
+  }
+  .feed {
+    inset: 0;
+    font:
+      400 clamp(11px, 3.35cqw, 14px) / 1.55 Hauss,
+      Arial,
+      sans-serif;
+  }
+  #comments {
+    position: absolute;
+    left: 5.5%;
+    right: 5.5%;
+    bottom: calc(4% + 28cqw + 56px);
+  }
+  #comments p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #comments p:nth-last-child(n + 3) {
+    display: none;
+  }
+  .hero-fx {
+    position: absolute;
+    top: 38%;
+    right: 8.25%;
+    margin: 0;
+    width: 21%;
+    height: auto;
+    aspect-ratio: 3/4;
+  }
+  .hero-fx div {
+    width: 37%;
+  }
+  .live-title {
+    gap: 0.41em;
+  }
+  section > p {
+    font-size: var(--body);
+    line-height: 1.22;
+    max-width: 94%;
+    margin: 16px auto 0;
+    text-wrap: balance;
+  }
+  #events > p {
+    max-width: 14em;
+  }
+  .more {
+    min-height: 44px;
+    margin: clamp(32px, 13vw, 58px) auto 12px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .more {
+    font-size: var(--body);
+    gap: 6px;
+    margin-top: clamp(30px, 11.44vw, 52px);
+  }
+  .more span {
+    font-size: 0;
+    width: 20px;
+    height: 20px;
+    background: url(../assets/imgIconFrame.svg) center/contain no-repeat;
+  }
+  #posters {
+    display: grid;
+    grid-template-columns: 100%;
+    gap: clamp(27px, 8vw, 40px);
+  }
+  #posters .card {
+    width: 100%;
+    font-weight: 700;
+    font-size: var(--body);
+    line-height: 1.22;
+  }
+  #posters .card div {
+    aspect-ratio: 362/255;
+    margin-bottom: 8px;
+  }
+  #posters .card small {
+    margin-top: 2px;
+    color: #ffffff85;
+    line-height: 22px;
+  }
+  #posters .card:nth-child(2) img {
+    object-position: left center;
+  }
+  /* Фотографии держатся по краям, центральная часть сохраняет место для текста. */
+  .together {
+    margin: clamp(60px, 19vw, 90px) auto 0;
+    max-width: 520px;
+    aspect-ratio: 402/1057;
+    height: auto;
+    overflow: clip;
+  }
+  .collage-stage > div {
+    top: 35.6%;
+    padding-inline: var(--gutter);
+  }
+  .together h2 {
+    line-height: 0.89;
+    font-size: min(var(--title), 6.74vw);
+  }
+  .together .pill {
+    margin-top: 24px;
+    min-height: 48px;
+  }
+  .together picture {
+    right: auto;
+    left: auto;
+    aspect-ratio: auto;
+    border-radius: clamp(13px, 3.8vw, 22px);
+    transform: rotate(var(--angle));
+  }
+  .together picture:nth-child(2) > img {
+    height: 100%;
+    object-fit: cover;
+  }
+  .together picture:nth-child(1) {
+    top: 2.26%;
+    width: 39.7%;
+    left: 5.1%;
+    --angle: -21.72deg;
+    z-index: 1;
+  }
+  .together picture:nth-child(2) {
+    top: 10.4%;
+    width: 38.52%;
+    height: 16.1%;
+    left: -2%;
+    border-radius: 0 min(4vw, 20px) min(4vw, 20px) 0;
+    transform-origin: 0 50%;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    --angle: 12.14deg;
+  }
+  .together picture:nth-child(3) {
+    top: 53.55%;
+    width: 35.82%;
+    left: 26.3%;
+    --angle: 14.96deg;
+    z-index: 1;
+  }
+  .together picture:nth-child(4) {
+    top: 61.3%;
+    width: 71.67%;
+    left: 45.3%;
+    --angle: -8.21deg;
+  }
+  .together picture:nth-child(5) {
+    display: none;
+  }
+  .together picture:nth-child(6) {
+    top: 6.6%;
+    width: 44%;
+    right: -25.5%;
+    left: auto;
+    border-radius: min(5vw, 26px);
+    --angle: -13.75deg;
+  }
+  #features > h2 {
+    max-width: 10em;
+    margin: auto;
+    line-height: 0.86;
+  }
+  .grid {
+    margin-top: clamp(54px, 20vw, 98px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: clamp(20px, 6.2vw, 30px);
+  }
+  .grid .tile {
+    --clip-radius: clamp(17px, 5vw, 24px);
+    grid-column: 1;
+    grid-row: auto;
+    min-width: 0;
+    border-radius: clamp(17px, 5vw, 24px);
+    width: 100%;
+    container-type: inline-size;
+  }
+  .grid .cams {
+    order: 1;
+    aspect-ratio: 362/646;
+  }
+  .grid .quality {
+    order: 2;
+    aspect-ratio: 361/311;
+  }
+  .grid .chat {
+    order: 3;
+    aspect-ratio: 362/311;
+    min-height: 255px;
+  }
+  .grid .react {
+    order: 4;
+    aspect-ratio: 362/646;
+  }
+  .grid .rewind {
+    order: 5;
+    aspect-ratio: 362/384;
+    margin-top: min(6.22vw, 30px);
+  }
+
+  .cams button:before {
+    width: 24px;
+    height: 24px;
+    background: url(../assets/imgAtIconsVideoCamera.svg) center/contain no-repeat;
+    clip-path: none;
+  }
+  .cams button[aria-pressed='true']:before {
+    background-image: url(../assets/imgAtIconsVideoCamera1.svg);
+  }
+  .cams > div {
+    right: 7.18%;
+    gap: 3.315cqw;
+  }
+  .cams button {
+    width: 21cqw;
+    height: 15.47cqw;
+    min-height: 44px;
+    font-size: 5.45cqw;
+    gap: 6px;
+    border-radius: 4.42cqw;
+  }
+  /* Продолжение десктопной композиции */
+  #artists {
+    margin-top: var(--section);
+  }
+  #portraits {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 12px;
+    margin: 36px 0;
+  }
+  #portraits .card {
+    font-size: clamp(14px, 3.5vw, 17px);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  #portraits .card div {
+    margin-bottom: 10px;
+  }
+  #archive {
+    margin-top: var(--section);
+    height: calc(84vw + 9.3em + 66px);
+  }
+  #archive h2,
+  #closer > h2 {
+    max-width: 11.2em;
+    margin: auto;
+  }
+  #archive > .pill {
+    margin-top: 24px;
+  }
+  .wall {
+    top: calc(4.5em + 66px);
+    height: 84vw;
+    perspective: 238vw;
+  }
+  .reel {
+    width: 47vw;
+    gap: 2.7vw;
+    margin-left: -23.5vw;
+  }
+  .reel img {
+    border-radius: 2.6vw;
+  }
+  h3 {
+    font-size: clamp(18px, 5.3vw, 27px);
+    gap: 0.5em;
+    line-height: 1.01;
+  }
+  h3 small {
+    font-size: 0.64em;
+  }
+  h3 img {
+    width: min(16vw, 86px);
+  }
+  .story-track:first-of-type {
+    margin-top: clamp(70px, 20vw, 106px);
+  }
+  .meet {
+    --half-scene: calc(var(--rail) * 0.36);
+    margin: 0 auto;
+    width: var(--rail);
+    height: calc(var(--rail) * 0.94);
+  }
+  .merch {
+    --half-scene: min(46vw, 240px);
+  }
+  .backstage {
+    --half-scene: 40vw;
+  }
+  .call {
+    width: 100%;
+    top: calc(var(--rail) * 0.18);
+    left: 0;
+    transform: translateY(calc(var(--offset, 0) * 2vw));
+  }
+  .merch {
+    width: min(100%, 520px);
+    margin: auto;
+    aspect-ratio: 402/373;
+    height: auto;
+  }
+  .merch h3 {
+    margin-right: var(--gutter);
+  }
+  .shirts {
+    top: 21%;
+    left: -40%;
+    right: 0;
+  }
+  .backstage h3 {
+    margin: auto;
+    padding-top: min(16vw, 86px);
+    font-size: clamp(18px, 5.3vw, 27px);
+  }
+  .backstage h3 img {
+    left: 0;
+  }
+  .backstage h3 small {
+    left: min(18vw, 96px);
+  }
+  .backstage h3 span {
+    max-width: 12em;
+  }
+  #behind {
+    --slide-width: 82vw;
+    margin-top: 8vw;
+  }
+
+  #tickets {
+    height: 145vw;
+  }
+  .stack {
+    inset: 0 -28%;
+  }
+  .ticket h2 {
+    font-size: 5.7vw;
+    white-space: nowrap;
+  }
+  .ticket > div {
+    top: 42%;
+  }
+  .ticket .pill {
+    font-size: clamp(12px, 3.55vw, 18px);
+    min-height: clamp(35px, 10.4vw, 46px);
+    margin-top: 2.6vw;
+    padding: 0.55em 1.35em;
+  }
+  #faq {
+    width: var(--rail);
+    font-size: clamp(16px, 3.95vw, 18px);
+  }
+  .question {
+    min-height: 62px;
+    padding: 20px 10px;
+    line-height: 1.25;
+    gap: 0.65em;
+  }
+  .answer p {
+    padding: 0 12px 20px;
+    font-size: 0.95em;
+  }
+  .end {
+    margin: var(--section) auto;
+  }
+  .end > div {
+    --clip-radius: 22px;
+    width: var(--rail);
+    aspect-ratio: 363/480;
+    max-height: 76svh;
+    border: 2px solid #191919;
+    border-radius: 22px;
+  }
+  .end h2 {
+    font-size: min(6.6vw, 33px);
+    gap: 0.28em;
+  }
+  .end a {
+    margin-top: 24px;
+  }
+  footer {
+    width: var(--rail);
+    grid-template-columns: 1fr auto;
+    margin-inline: auto;
+    padding: 35px 0 max(82px, env(safe-area-inset-bottom));
+    gap: 20px 8px;
+    text-align: left;
+    font-size: 12px;
+  }
+  footer:before {
+    width: 100%;
+    left: 0;
+  }
+  footer > a:first-child {
+    font-size: min(4.28vw, 22px);
+    align-self: center;
+  }
+  .footer-links {
+    grid-row: 2;
+    grid-column: 1/-1;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    font-size: 15px;
+  }
+  .footer-links > div {
+    gap: 0;
+  }
+  footer div a,
+  footer > a[href='#top'] {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  footer span {
+    grid-column: 2;
+    align-self: center;
+  }
+  footer button {
+    grid-column: 1;
+    text-align: left;
+    min-height: 44px;
+  }
+  dialog {
+    padding: 16px;
+    max-height: 85svh;
+  }
+  .list {
+    font-size: 13px;
+  }
+  .list .card {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Низкие и горизонтальные экраны */
+@media (max-width: 760px) and (max-height: 640px) {
+  header {
+    height: 56px;
+  }
+  .hero {
+    padding-top: 10px;
+  }
+  .hero-fx {
+    top: 30%;
+    width: 18%;
+  }
+  .headline .pill {
+    margin-top: 14px;
+  }
+}
+@media (max-width: 760px) and (orientation: landscape) {
+  .player {
+    width: min(330px, 74vw);
+    max-height: 540px;
+  }
+  .headline .pill {
+    font-size: 16px;
+  }
+}
+@keyframes phone-pan {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1.1) translate(-1%, 1%);
+  }
+}
