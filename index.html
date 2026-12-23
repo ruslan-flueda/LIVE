@@ -27,11 +27,11 @@
       }
     </script>
     <header>
-      <div class="navigation">
-        <button id="menu" aria-label="Меню" aria-expanded="false" aria-controls="nav">
+      <details class="navigation">
+        <summary id="menu" aria-label="Меню" aria-controls="nav">
           <img src="assets/2406.svg" alt="" />
-        </button>
-        <nav id="nav" hidden>
+        </summary>
+        <nav id="nav">
           <a href="#events">События</a>
           <a href="#features">Возможности</a>
           <a href="#artists">Артисты</a>
@@ -39,7 +39,7 @@
           <a href="#tickets">Билеты</a>
           <a href="#faq">Вопросы</a>
         </nav>
-      </div>
+      </details>
       <a href="#top" aria-label="Лайв"><img src="assets/2410.svg" alt="Лайв" class="brand" /></a>
     </header>
     <main>
@@ -54,7 +54,7 @@
             fetchpriority="high"
           />
           <video id="concert" playsinline muted loop autoplay preload="auto">
-            <source media="(max-width:760px)" src="assets/hero-mobile.mp4" type="video/mp4" />
+            <source media="(max-width:760px)" src="assets/hero-mobile.mp4?v=2" type="video/mp4" />
             <source src="assets/hero.mp4?v=1.1.0" type="video/mp4" />
           </video>
           <div class="feed">
@@ -351,9 +351,11 @@
                   loop
                   preload="none"
                   poster="assets/meeting.webp"
-                  src="assets/meeting.mp4?v=1.1.0"
                   aria-label="Демонстрация видеовстречи с Канье Уэстом, монтаж"
-                ></video>
+                >
+                  <source media="(max-width:760px)" src="assets/meeting-mobile.mp4" type="video/mp4" />
+                  <source src="assets/meeting.mp4?v=1.1.0" type="video/mp4" />
+                </video>
                 <svg class="call-icons" viewBox="0 0 146 42" aria-hidden="true">
                   <defs>
                     <clipPath id="call-windows" clipPathUnits="objectBoundingBox">
@@ -404,10 +406,22 @@
               </span>
             </h3>
             <div class="shirts">
-              <img loading="lazy" src="assets/2708.png" alt="Чёрная футболка" />
-              <img loading="lazy" src="assets/2709.png" alt="Брюки" />
-              <img loading="lazy" src="assets/2710.png" alt="Белая футболка" />
-              <img loading="lazy" src="assets/2711.png" alt="Серая футболка" />
+              <picture>
+                <source media="(max-width:760px)" srcset="assets/merch-1.webp" />
+                <img loading="lazy" src="assets/2708.png" alt="Чёрная футболка" />
+              </picture>
+              <picture>
+                <source media="(max-width:760px)" srcset="assets/merch-2.webp" />
+                <img loading="lazy" src="assets/2709.png" alt="Брюки" />
+              </picture>
+              <picture>
+                <source media="(max-width:760px)" srcset="assets/merch-3.webp" />
+                <img loading="lazy" src="assets/2710.png" alt="Белая футболка" />
+              </picture>
+              <picture>
+                <source media="(max-width:760px)" srcset="assets/merch-4.webp" />
+                <img loading="lazy" src="assets/2711.png" alt="Серая футболка" />
+              </picture>
               <img loading="lazy" src="assets/2712.png" alt="Шорты" />
             </div>
           </article>
@@ -476,7 +490,10 @@
             <img src="assets/2775.svg" alt="" />
           </div>
           <div class="ticket">
-            <img src="assets/2780.svg?v=1.0.12" alt="" />
+            <picture>
+              <source media="(max-width: 760px)" srcset="assets/ticket-mobile.webp" />
+              <img src="assets/2780.svg?v=1.0.12" alt="" />
+            </picture>
             <img src="assets/2820.svg" alt="" />
             <img src="assets/2821.svg?v=1.0.12" alt="Лайв" />
             <div>

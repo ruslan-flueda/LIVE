@@ -27,46 +27,45 @@ export function initPage() {
       'Конфиденциальность',
       'Этот прототип работает локально. Сообщения из демочата остаются на устройстве до перезагрузки страницы. Регистрация и платежи не подключены.',
     );
-  const navigation = $('.navigation'),
-    menu = $('#menu'),
-    nav = $('#nav');
-
-  let closeTimer;
-
-  function toggleMenu(open) {
-    clearTimeout(closeTimer);
-    menu.setAttribute('aria-expanded', String(open));
-    nav.hidden = !open;
-  }
-  menu.addEventListener('pointerenter', (event) => {
-    if (event.pointerType === 'mouse') toggleMenu(true);
-  });
-  // Даём курсору время пересечь зазор по диагонали.
-  navigation.addEventListener('pointerenter', () => clearTimeout(closeTimer));
-  navigation.addEventListener('pointerleave', (event) => {
-    if (event.pointerType === 'mouse' && !nav.contains(document.activeElement))
-      closeTimer = setTimeout(() => toggleMenu(false), 180);
-  });
-  navigation.addEventListener('focusout', (event) => {
-    if (!navigation.contains(event.relatedTarget)) toggleMenu(false);
-  });
-  menu.onclick = (event) => {
-    // Клик мышью не закрывает только что открывшееся меню. Тап и Enter переключают его.
-    if (event.pointerType !== 'mouse' || !event.detail) toggleMenu(nav.hidden);
-  };
-  document.addEventListener('click', (e) => {
-    if (!menu.contains(e.target)) toggleMenu(false);
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !nav.hidden) {
-      toggleMenu(false);
-      menu.focus();
-    }
-  });
+  initNavigation();
   events.forEach((item) => $('#posters').append(card(item)));
   artists.forEach((item) => $('#portraits').append(card(item)));
   initFAQ();
   initArchive();
+}
+
+function initNavigation() {
+  const navigation = $('.navigation');
+  const menu = $('#menu');
+  let closeTimer;
+
+  // На тачскринах меню открывает сам браузер через details/summary.
+  function hover(event) {
+    return !mobile.matches && event.pointerType === 'mouse' && matchMedia('(hover: hover)').matches;
+  }
+  menu.addEventListener('pointerenter', (event) => {
+    if (hover(event)) navigation.open = true;
+  });
+  menu.addEventListener('click', (event) => {
+    if (hover(event) && event.detail && navigation.open) event.preventDefault();
+  });
+  navigation.addEventListener('pointerenter', () => clearTimeout(closeTimer));
+  navigation.addEventListener('pointerleave', (event) => {
+    if (hover(event) && !$('#nav').contains(document.activeElement))
+      closeTimer = setTimeout(() => (navigation.open = false), 180);
+  });
+  navigation.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !navigation.contains(event.relatedTarget)) navigation.open = false;
+  });
+  document.addEventListener('click', (event) => {
+    if (!navigation.contains(event.target) || event.target.closest('#nav a')) navigation.open = false;
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && navigation.open) {
+      navigation.open = false;
+      menu.focus();
+    }
+  });
 }
 
 function card([name, id, date]) {

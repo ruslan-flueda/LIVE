@@ -136,19 +136,28 @@ header {
 }
 .navigation {
   position: absolute;
-  inset-block: 0;
+  top: 50%;
+  translate: 0 -50%;
   left: var(--gap);
-  display: grid;
-  align-items: center;
 }
 #menu {
+  cursor: pointer;
+  touch-action: manipulation;
+  list-style: none;
+  transition: transform 0.3s;
   width: 4vw;
   min-width: 44px;
   height: 44px;
   display: grid;
   place-items: center;
 }
-#menu[aria-expanded='true'] {
+#menu::-webkit-details-marker {
+  display: none;
+}
+#menu img {
+  pointer-events: none;
+}
+.navigation[open] #menu {
   transform: rotate(90deg);
 }
 nav {
