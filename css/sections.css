@@ -223,8 +223,8 @@ footer a:hover {
   height: 100%;
   object-fit: cover;
 }
-#posters .card:last-child img {
-  scale: 1.035;
+#posters img[src$="/makulatura.webp"] {
+  object-position: center 63%;
 }
 .card div,
 .tile,
